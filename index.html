@@ -1693,20 +1693,21 @@ const LEVELS = [
   },
   {
     // The Golden: 30 s of the song from 2:51. 138 BPM, bars of 1.74 s starting at 172.21; a portal
-    // on every second bar. 171 → 172.2 (1.35x) → 175.7 mini (1.2x) → 179.2 twin waves (1.35x) →
-    // 182.7 the drop (4x) → 186.1 spike slide (1.35x) → 189.6 the quiet bar (1x) → 191.3 twins
-    // (1.35x) → 196.6 the way out (1.2x) → 201 end. As hard as Slaughterhouse: same speed and gap.
+    // on every second bar. 171 → 172.2 (1.2x) → 175.7 (1x) → 179.2 twin waves (1.2x) →
+    // 182.7 the drop (1.35x) → 186.1 spike slide (1.2x) → 189.6 the quiet bar (1x) → 191.3 twins
+    // (1.2x) → 196.6 the way out (1x) → 201 end. Meant to be as hard as Slaughterhouse: its speed,
+    // never faster than 1.35x, a wider corridor, no mini tunnels, twins on eighth notes only.
     id:'golden', name:'The Golden', creator:'BoBoBoBoBoBoBo', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:370, gap:108, duration:39.15, seed:171138, spikeChance:.6, spikeH:14, dualEighths:true, dualSixteenths:0.6,
+    speed:370, gap:128, duration:34.35, seed:171138, spikeChance:.5, spikeH:14, dualEighths:true, dualSixteenths:0,
     midObstacles:false, pulse:false, effect:'gold', wallStyle:'open',
     wallAlpha:0.4, tunnelAlpha:0.6, chaosShake:3,
     songOffset:171, beatGrid:{ bpm:138, at:172.21 },
-    speedTimes:[[172.21, 1.35], [175.69, 1.2], [179.17, 1.35], [182.65, 1.6, true], [186.13, 1.35], [189.60, 1], [191.34, 1.35], [196.56, 1.2]],
+    speedTimes:[[172.21, 1.2], [175.69, 1], [179.17, 1.2], [182.65, 1.35, true], [186.13, 1.2], [189.60, 1], [191.34, 1.2], [196.56, 1]],
     secTimes:[172.21, 175.69, 179.17, 182.65, 186.13, 189.60, 191.34, 193.08, 196.56],
-    // fractions of the length for song seconds: mini 175.7-179.2, twin waves 179.2-182.7 and
-    // 191.3-196.6, slide 186.1-189.6
-    miniZones:[[0.1509, 0.2546]], dualZones:[[0.262, 0.3776], [0.6839, 0.8639]], slideZones:[[0.5198, 0.6394]],
+    // fractions of the length for song seconds: twin waves 179.2-182.7 and 191.3-196.6,
+    // slide 186.1-189.6
+    dualZones:[[0.262, 0.3797], [0.6883, 0.8707]], slideZones:[[0.5164, 0.6377]],
     song:'audio/golden.mp3',
     card:'linear-gradient(115deg,#000000 0%,#1c2402 26%,#a8c814 46%,#ffd83a 56%,#3a4a04 74%,#000000 100%)',
     bg1:'#020400', bg2:'#101602', block:'#000000', blockDark:'#000000',
@@ -5248,16 +5249,13 @@ function update(dt){
       const hiB = Math.min(segBot(sf, xf), segBot(sb, xb));
       target = Math.max(loT + 10, Math.min(hiB - 10, obsTarget));
     }
-    // (in a dual the upper wave is steered the other way round, see below)
-    game.holding = (!!game.flipped !== !!game.dual) ? game.py < target : game.py > target;
+    game.holding = game.flipped ? game.py < target : game.py > target;
   }
 
   const v = cfg.speed * (game.speedMult || 1);
   const vy = game.mini ? 2 * v : v;          // mini wave climbs twice as steep
   game.worldX += v * dt;
-  // upside down: holding goes down. In a dual the lower wave is the one that flies the normal
-  // way (hold = up); the upper wave, which carries the physics, is its mirror image.
-  const goUp = game.holding !== (!!game.flipped !== !!game.dual);
+  const goUp = game.holding !== !!game.flipped;   // upside down: holding goes down
   game.py += (goUp ? -vy : vy) * dt;
   game.songT += dt;
 
@@ -5291,7 +5289,7 @@ function update(dt){
 
   // GD wave snaps instantly between its two orientations (45°, or ~63° when mini)
   const ang = game.mini ? Math.atan(2) : Math.PI / 4;
-  game.angle = (game.holding !== (!!game.flipped !== !!game.dual)) ? -ang : ang;
+  game.angle = (game.holding !== !!game.flipped) ? -ang : ang;
 
   // advance segment pointer
   const segs = game.level.segs;
@@ -18115,7 +18113,7 @@ function render(){
     ctx.translate(PLAYER_X, game.py);
     ctx.rotate(game.angle);
     const pop = (1 + 0.13 * beatK) * (game.mini ? 0.6 : 1);
-    ctx.scale(pop, (!!game.flipped !== !!game.dual) ? -pop : pop);     // upside down: the icon flips too
+    ctx.scale(pop, game.flipped ? -pop : pop);     // upside down: the icon flips too
     SKINS[custom.skin].draw(ctx, resolveColor(custom.color));
     ctx.restore();
     // dual: the mirrored second wave (mirror image of the first)
@@ -18129,7 +18127,7 @@ function render(){
       ctx.save();
       ctx.translate(PLAYER_X, y2);
       ctx.rotate(-game.angle);
-      ctx.scale(pop, (!!game.flipped !== !!game.dual) ? pop : -pop);
+      ctx.scale(pop, game.flipped ? pop : -pop);
       SKINS[custom.skin].draw(ctx, resolveColor(custom.color));
       ctx.restore();
     }
