@@ -1297,7 +1297,7 @@ const LEVELS = [
   {
     id:'tidalwave', name:'Tidal Wave', creator:'OniLink', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:340, gap:120, duration:62, seed:20231208, spikeChance:.4,
+    speed:340, gap:120, duration:52.5, seed:20231208, spikeChance:.4,
     midObstacles:true, pulse:false, effect:'paradise', wallStyle:'open', speedPortals:true,
     song:'audio/tidalwave.mp3', bpm:149.5, beatOffset:0.375,
     dropCard:true,   // the TIDAL / WAVE title card slams in on the drop
@@ -1416,7 +1416,7 @@ const LEVELS = [
   {
     id:'grief', name:'Grief', creator:'Icedcave', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon', lockStars:175,
-    speed:330, gap:112, duration:60, seed:31337, spikeChance:.5, spikeH:12,
+    speed:330, gap:112, duration:49, seed:31337, spikeChance:.5, spikeH:12,
     midObstacles:false, pulse:false, effect:'grief', wallStyle:'open',
     speedPortals:true, tunnelAlpha:0.7,
     // the version with the mega fast mini wave: original speed and corridors
@@ -1433,7 +1433,7 @@ const LEVELS = [
   {
     id:'defeated', name:'Defeated Circles', creator:'GXQ', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:320, gap:112, duration:55, seed:4444, spikeChance:.45, spikeH:11,
+    speed:320, gap:112, duration:50.5, seed:4444, spikeChance:.45, spikeH:11,
     midObstacles:false, pulse:false, effect:'defeated', wallStyle:'open', tunnelAlpha:0.6,
     // slow build-up, fast drop: the song starts 24 s in so the drop (52 s) hits
     // about halfway through the level
@@ -1474,7 +1474,7 @@ const LEVELS = [
     diff:'EXTREME DEMON', face:'extremeDemon',
     // all black & white geometry, six acts that change on the song's rhythm changes:
     // void → shatter (drop) → monolith towers → eclipse → negative → white ascent
-    speed:330, gap:112, duration:101.9, seed:190190, spikeChance:.45, spikeH:11,
+    speed:330, gap:112, duration:47.5, seed:190190, spikeChance:.45, spikeH:11,
     midObstacles:false, pulse:false, effect:'monolith', wallStyle:'open',
     wallAlpha:0.5, tunnelAlpha:0.5,   // same tint on flat and sloped walls: no seams
     // speed portals on every rhythm change (a slightly finer part detector than
@@ -1485,10 +1485,10 @@ const LEVELS = [
     startMult:0.8, slowIntro:true,
     dropAt:19.6, dropMult:1.6, dropTimes:[40.2],
     // act changes in song seconds, snapped onto the speed portal of that change
-    secTimes:[9.1, 19.6, 40.2, 61.1, 70.4],
+    secTimes:[9.1, 19.6, 40.2],
     // mini wave (song ~29-33 s, ~51-58.5 s, ~74-78 s): a burst in the towers,
     // most of the eclipse after its speed-up, the slow end of the ascent
-    miniZones:[[0.309, 0.3557], [0.6412, 0.703], [0.9083, 0.9444]],
+    miniZones:[[0.6297, 0.7249]],
     song:'audio/monolith.mp3',
     card:'linear-gradient(120deg,#000 0%,#2a2a2a 28%,#f2f2f2 50%,#2a2a2a 72%,#000 100%)',
     bg1:'#020202', bg2:'#0e0e0e', block:'#0a0a0a', blockDark:'#000000',
@@ -1554,7 +1554,7 @@ const LEVELS = [
     dropAt:5.2, dropMult:1.6,
     secTimes:[5.22, 10.06, 22.86, 36.05],
     // upside-down portals in song seconds: flip, back, flip, back, ...
-    gravTimes:[12.6, 17.2, 24.0, 28.0, 31.6, 36.8, 39.4, 41.8],
+    gravTimes:[12.6, 17.2],
     miniZones:[],
     song:'audio/mindvault.mp3',
     card:'linear-gradient(120deg,#000 0%,#2a2a2a 30%,#f2f2f2 50%,#2a2a2a 70%,#000 100%)',
@@ -1568,16 +1568,16 @@ const LEVELS = [
     // 81.7 spike slide → 86.5 build → 91.3 the peak (4x, rapid flips) → ~101.7 end
     id:'novacircuit', name:'Zodiac', creator:'BianoX', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:350, gap:118, duration:92.2, seed:913131, spikeChance:.35, spikeH:11,
+    speed:350, gap:118, duration:51.86, seed:913131, spikeChance:.35, spikeH:11,
     midObstacles:false, pulse:false, effect:'nova', wallStyle:'open',
     wallAlpha:0.55, tunnelAlpha:0.55, chaosShake:3,
     songOffset:23.93, startMult:0.8,
     // speed portals at exact song seconds: [time, speed, is the drop]
-    speedTimes:[[43.23, 1], [57.63, 1.2], [62.42, 1.6, true], [72.03, 1.35], [81.63, 1.2], [86.43, 1.35], [91.23, 1.6]],
-    secTimes:[43.23, 62.42, 72.03, 86.43, 91.23],
-    gravTimes:[48.03, 52.83, 55.23, 57.03, 66.03, 69.63, 93.63, 95.43, 97.23, 99.03],
+    speedTimes:[[43.23, 1], [57.63, 1.2], [62.42, 1.6, true], [72.03, 1]],
+    secTimes:[43.23, 62.42, 72.03],
+    gravTimes:[48.03, 52.83],
     // fractions of the length for song seconds: mini 31.3-38.4, twin waves 73.3-80.5, slide 82.4-86
-    miniZones:[[0.0633, 0.1249]], dualZones:[[0.5703, 0.6757]], slideZones:[[0.7024, 0.7493]],
+    miniZones:[[0.1125, 0.2221]], dualZones:[], slideZones:[],
     song:'audio/zodiac.mp3',
     card:'linear-gradient(115deg,#2a0a5a 0%,#ff2f8e 28%,#ff6a1a 46%,#d23bff 64%,#ffd23a 82%,#7a2bff 100%)',
     bg1:'#12041f', bg2:'#5a1a8a', block:'#0b0214', blockDark:'#0b0214',
@@ -1591,14 +1591,14 @@ const LEVELS = [
     // 76.3 finale → ~80.6 end
     id:'abyssalmaw', name:'I N J U R Y', creator:'Greafer', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:350, gap:114, duration:100.6, seed:240424, spikeChance:.45, spikeH:11,
+    speed:350, gap:114, duration:61.24, seed:240424, spikeChance:.45, spikeH:11,
     midObstacles:false, pulse:false, effect:'injury', wallStyle:'open',
     wallAlpha:0.6, tunnelAlpha:0.6, chaosShake:4,
-    speedTimes:[[14.6, 1.2], [27.7, 1], [35.8, 1.6, true], [45.6, 1.2], [50.8, 1.35], [59.4, 1.2], [67.7, 1.6], [76.3, 1.2]],
-    secTimes:[14.6, 27.7, 35.8, 45.6, 50.8, 59.4, 67.7, 76.3],
-    gravTimes:[52.5, 54.2, 55.9, 57.7],
+    speedTimes:[[14.6, 1.2], [27.7, 1], [35.8, 1.6, true], [45.6, 1.2], [50.8, 1]],
+    secTimes:[14.6, 27.7, 35.8, 45.6, 50.8],
+    gravTimes:[],
     // fractions of the length for song seconds: mini 28-35.5, twin waves 45.9-50.6, slide 61-64.5
-    miniZones:[[0.305, 0.378]], dualZones:[[0.541, 0.596]], slideZones:[[0.734, 0.776]],
+    miniZones:[[0.501, 0.6209]], dualZones:[[0.8887, 0.9791]], slideZones:[],
     song:'audio/injury.mp3',
     card:'linear-gradient(115deg,#000003 0%,#0a1a68 30%,#3a6bff 50%,#0a1a68 70%,#000003 100%)',
     bg1:'#000004', bg2:'#040a2a', block:'#01020a', blockDark:'#01020a',
@@ -1611,14 +1611,14 @@ const LEVELS = [
     // 50.6 second drop (upside-down flips) → 57.5 violet → 61 the peak → 68.5 silence → ~78.2 end
     id:'aeternus', name:'Aeternus', creator:'Riot', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:350, gap:112, duration:98.11, seed:770077, spikeChance:.45, spikeH:11,
+    speed:350, gap:112, duration:61.55, seed:770077, spikeChance:.45, spikeH:11,
     midObstacles:false, pulse:false, effect:'aeternus', wallStyle:'open',
     wallAlpha:0.4, tunnelAlpha:0.6, chaosShake:4,
-    speedTimes:[[9.4, 1.35, true], [18.4, 1.2], [21.95, 1.35], [27.9, 1.2], [32.6, 1.35], [44.9, 0.8], [50.6, 1.6], [57.5, 1.35], [61, 1.6], [68.5, 1]],
-    secTimes:[9.4, 18.4, 21.95, 27.9, 32.6, 36.6, 44.9, 50.6, 57.5, 61, 68.5, 76.9],
-    gravTimes:[52.3, 54.0, 55.7],
+    speedTimes:[[9.4, 1.35, true], [18.4, 1.2], [21.95, 1.35], [27.9, 1.2], [32.6, 1.35], [44.9, 0.8], [50.6, 1]],
+    secTimes:[9.4, 18.4, 21.95, 27.9, 32.6, 36.6, 44.9, 50.6],
+    gravTimes:[],
     // fractions of the length for song seconds: mini 18.6-21.8 and 45.4-50.3, twin waves 22.4-27.5, slide 33.2-36.2
-    miniZones:[[0.2221, 0.2612], [0.5757, 0.6157]], dualZones:[[0.2693, 0.3394]], slideZones:[[0.4107, 0.452]],
+    miniZones:[[0.354, 0.4163], [0.9177, 0.9814]], dualZones:[[0.4293, 0.541]], slideZones:[[0.6547, 0.7205]],
     song:'audio/aeternus.mp3',
     card:'linear-gradient(115deg,#000000 0%,#ff1a2e 22%,#000000 40%,#8a2aff 58%,#000000 76%,#ff1a2e 100%)',
     bg1:'#000000', bg2:'#16161a', block:'#050003', blockDark:'#050003',
@@ -1634,16 +1634,16 @@ const LEVELS = [
     // 222.2 outro → ~224.4 end
     id:'amethyst', name:'Amethyst', creator:'iMist', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:350, gap:112, duration:104.5, seed:142022, spikeChance:.45, spikeH:11,
+    speed:350, gap:112, duration:62.78, seed:142022, spikeChance:.45, spikeH:11,
     midObstacles:false, pulse:false, effect:'amethyst', wallStyle:'open',
     wallAlpha:0.4, tunnelAlpha:0.6, chaosShake:3,
     songOffset:142, beatGrid:{ bpm:165.03, at:142.225 },
-    speedTimes:[[152.40, 1.2], [164.04, 1.35, true], [175.67, 1.2], [187.31, 1.35], [198.94, 1.2], [210.58, 1.6], [222.21, 1]],
-    secTimes:[152.40, 158.22, 164.04, 169.86, 175.67, 181.49, 187.31, 193.12, 198.94, 204.76, 210.58, 216.39, 222.21],
-    gravTimes:[181.6, 183.05, 184.5, 185.95, 216.5, 219.4],
+    speedTimes:[[152.4, 1.2], [164.04, 1.35, true], [175.67, 1.2], [187.31, 1.35], [193.12, 1]],
+    secTimes:[152.4, 158.22, 164.04, 169.86, 175.67, 181.49, 187.31, 193.12],
+    gravTimes:[181.6, 183.05],
     // fractions of the length for song seconds: mini 158.2-164 and 198.9-204.7,
     // twin waves 169.9-175.7 and 204.8-210.6, slide 193.1-197.2
-    miniZones:[[0.1664, 0.2333], [0.6675, 0.7337]], dualZones:[[0.3085, 0.3835], [0.7351, 0.8012]], slideZones:[[0.5923, 0.6451]],
+    miniZones:[[0.277, 0.3883]], dualZones:[[0.5135, 0.6384]], slideZones:[],
     song:'audio/amethyst.mp3',
     card:'linear-gradient(115deg,#0a0420 0%,#4a1a9a 22%,#b03aff 42%,#ff5ae0 55%,#3ad0ff 72%,#1a0a4a 100%)',
     bg1:'#040416', bg2:'#24166e', block:'#0a0418', blockDark:'#0a0418',
@@ -1676,16 +1676,16 @@ const LEVELS = [
     // 63.7 flips (1.35x) → 67.9 mini (4x) → 72 twins (1.35x) → 80.4 end
     id:'poocubed', name:'poocubed', creator:'Liisp', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:350, gap:112, duration:77.3, seed:241173, spikeChance:.45, spikeH:11, dualEighths:true, dualSixteenths:0.5,
+    speed:350, gap:112, duration:66.02, seed:241173, spikeChance:.45, spikeH:11, dualEighths:true, dualSixteenths:0.5,
     midObstacles:false, pulse:false, effect:'poo', wallStyle:'open',
     wallAlpha:0.4, tunnelAlpha:0.6, chaosShake:2,
     songOffset:24.17, beatGrid:{ bpm:173.04, at:26.255 },
-    speedTimes:[[26.255, 1.2], [34.58, 1.35], [42.90, 1.2], [47.06, 1.6, true], [51.22, 1.35], [59.54, 1.6], [63.70, 1.35], [67.86, 1.6], [72.02, 1.35], [80.35, 1]],
-    secTimes:[26.255, 30.42, 34.58, 38.74, 42.90, 47.06, 51.22, 55.38, 59.54, 63.70, 67.86, 72.02, 76.19, 80.35],
-    gravTimes:[30.42, 32.50, 64.74, 66.82],
+    speedTimes:[[26.255, 1.2], [34.58, 1.35], [42.9, 1.2], [47.06, 1.6, true], [51.22, 1.35], [59.54, 1.6], [63.7, 1.35], [67.86, 1.6], [72.02, 1]],
+    secTimes:[26.255, 30.42, 34.58, 38.74, 42.9, 47.06, 51.22, 55.38, 59.54, 63.7, 67.86, 72.02],
+    gravTimes:[30.42, 32.5],
     // fractions of the length for song seconds: twin waves 34.6-42.9, 51.2-59.5 and 72-80.4,
     // mini 42.9-47.1, 59.5-63.7 and 67.9-72
-    miniZones:[[0.3045, 0.3661], [0.6005, 0.6836], [0.7563, 0.8424]], dualZones:[[0.1562, 0.3015], [0.4522, 0.5975], [0.8454, 0.9878]],
+    miniZones:[[0.3565, 0.4287], [0.7031, 0.8004], [0.8855, 0.985]], dualZones:[[0.1829, 0.353], [0.5295, 0.6996]],
     song:'audio/poocubed.mp3',
     card:'linear-gradient(115deg,#c4aaff 0%,#ffc4ec 24%,#ffffff 44%,#8ee8f4 58%,#ffe678 74%,#ff8cc8 100%)',
     bg1:'#c4aaff', bg2:'#ffc4ec', block:'#f0f8ff', blockDark:'#d0e8f8',
