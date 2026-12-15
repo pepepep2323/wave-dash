@@ -1749,10 +1749,10 @@ function isHidden(lv){
 const DIFF_RANK = { 'EASY':0, 'NORMAL':1, 'HARD':2, 'HARDER':3, 'INSANE':4,
   'EASY DEMON':5, 'MEDIUM DEMON':6, 'DEMON':6, 'HARD DEMON':7, 'INSANE DEMON':8, 'EXTREME DEMON':9 };
 // the order inside one difficulty, easiest first (the top of the list is the owner's own ranking:
-// poocubed, Aeternus, Green Bullet, Amethyst, Zodiac, Thinking Space II, Kocmoc Unleashed,
+// Aeternus, poocubed, Green Bullet, Amethyst, Zodiac, Thinking Space II, Kocmoc Unleashed,
 // Angelicide, Defeated Circles, Slaughterhouse, Tidal Wave, Grief)
 const HARD_ORDER = ['bloodlust', 'deathcorridor', 'ashley', 'heliopolis', 'orbit', 'anathema', 'limbo', 'society', 'Nullscapes', 'abyssalmaw',
-  'grief', 'tidalwave', 'slaughterhouse', 'golden', 'defeated', 'prismriot', 'monolith', 'mindvault', 'novacircuit', 'amethyst', 'greenbullet', 'flamewall', 'aeternus', 'poocubed'];
+  'grief', 'tidalwave', 'slaughterhouse', 'golden', 'defeated', 'prismriot', 'monolith', 'mindvault', 'novacircuit', 'amethyst', 'greenbullet', 'flamewall', 'poocubed', 'aeternus'];
 // one number for "how hard": the difficulty label first, then the order above
 const hardKey = lv => (DIFF_RANK[lv.diff] ?? 5) * 100 + HARD_ORDER.indexOf(lv.id) + 1;
 LEVELS.sort((a, b) => hardKey(a) - hardKey(b));
@@ -2870,8 +2870,10 @@ function buildHub(){
 }
 
 /* ---------- what's new ---------- */
-const NEWS_VER = 11;
+const NEWS_VER = 12;
 const NEWS = [
+  ['\u{1F504}', 'Upside-down portals now sit only where a hold or a release ends, never in the middle of one', 'Upside-down portály jsou jen na konci holdu nebo release, nikdy uprostřed'],
+  ['\u{1F3A8}', 'Flamewall: colours and the background change every two bars; six moods, three far walls', 'Flamewall: barvy a pozadí se mění každé dva takty; šest nálad, tři různá pozadí'],
   ['\u{1F528}', 'Flamewall: hammers pounding on the beat, pendulum blades, fire spirals, steam, lava veins and much more animation', 'Flamewall: kladiva bušící do rytmu, kyvadlové čepele, ohnivé víry, pára, lávové žíly a spousta dalších animací'],
   ['\u{1F525}', 'New level: Flamewall (UNarwall) - a forge with torches on the beat, fire jets and a wall of fire behind you', 'Nový level: Flamewall (UNarwall) – výheň s pochodněmi do rytmu, ohnivými gejzíry a stěnou ohně za zády'],
   ['\u{1F3C6}', 'New level: The Golden (BoBoBoBoBoBoBo) - a dark golden machine cave with lightning on the beat', 'Nový level: The Golden (BoBoBoBoBoBoBo) – temná zlatá strojovna s blesky do rytmu'],
@@ -4050,9 +4052,8 @@ function generateLevel(cfg){
   // upside-down (gravity) portals at song seconds cfg.gravTimes: the first one flips
   // gravity (yellow), the next one turns it back (blue), and so on. A gravity portal
   // never sits on top of a speed or size portal: it moves a bit further on.
-  // It snaps to the nearest fair spot: the middle of a spam (straight part or a run of
-  // short zigzags), the middle of a hold / release (a long 45° run), or exactly on a
-  // corner between a hold and a release. Never at the start or end of a spam or a hold.
+  // It snaps to the nearest spot where a hold or a release ends: a corner, or the place
+  // where a 45° run runs out into a straight part. Never in the middle of a hold.
   const gravPortals = [];
   if (cfg.gravTimes){
     const dirOf = sg => {
@@ -4060,19 +4061,10 @@ function generateLevel(cfg){
       const b = sg.div ? sg.div.u1 : sg.slope ? (sg.top1 + sg.bot1) / 2 : 0;
       return Math.abs(a - b) < 2 ? 0 : a > b ? 1 : -1;      // 1 = up, -1 = down, 0 = straight
     };
-    const SHORT = 140, spots = [];
-    for (let i = 0; i < segs.length;){
-      const sg = segs[i], d = dirOf(sg), len = sg.x1 - sg.x0;
-      if (d && len >= SHORT){ spots.push(sg.x0 + len / 2); i++; continue; }
-      let j = i;
-      if (!d) while (j + 1 < segs.length && !dirOf(segs[j + 1])) j++;
-      else while (j + 1 < segs.length && dirOf(segs[j + 1]) && segs[j + 1].x1 - segs[j + 1].x0 < SHORT) j++;
-      spots.push((sg.x0 + segs[j].x1) / 2);
-      i = j + 1;
-    }
+    const spots = [];
     for (let i = 1; i < segs.length; i++){
       const a = dirOf(segs[i - 1]), b = dirOf(segs[i]);
-      if (a && b && a !== b) spots.push(segs[i].x0);
+      if (a && b !== a) spots.push(segs[i].x0);
     }
     const others = portals.concat(sizePortals, dualPortals);
     let flip = true, prevX = -1e9;
@@ -14479,8 +14471,12 @@ const FW_TH = [
   { s0:[10,0,0], s1:[70,6,0],    hz:[255,60,10],  c1:[110,14,4], c2:[255,90,30],  c3:[255,210,90],  ink:[255,120,50], hot:[255,240,200] }, // ember
   { s0:[14,4,0], s1:[120,36,0],  hz:[255,130,20], c1:[150,50,4], c2:[255,150,40], c3:[255,235,120], ink:[255,170,60], hot:[255,250,215] }, // orange
   { s0:[12,0,0], s1:[84,0,4],    hz:[240,24,16],  c1:[124,6,6],  c2:[240,40,30],  c3:[255,160,90],  ink:[255,66,46],  hot:[255,228,200] }, // crimson
-  { s0:[20,6,0], s1:[150,64,0],  hz:[255,190,40], c1:[180,80,6], c2:[255,200,60], c3:[255,250,170], ink:[255,220,90], hot:[255,255,240] }  // white-hot
+  { s0:[20,6,0], s1:[150,64,0],  hz:[255,190,40], c1:[180,80,6], c2:[255,200,60], c3:[255,250,170], ink:[255,220,90], hot:[255,255,240] }, // white-hot
+  { s0:[12,0,8], s1:[84,0,46],   hz:[235,20,120], c1:[120,4,60], c2:[255,50,140], c3:[255,170,200], ink:[255,70,150], hot:[255,230,240] }, // magma rose
+  { s0:[10,8,0], s1:[84,66,0],   hz:[235,205,20], c1:[120,96,4], c2:[255,225,50], c3:[255,250,150], ink:[255,235,70], hot:[255,255,225] }  // sulphur
 ];
+// the moods and the far wall change every two bars, whatever part the level is in
+const FW_SEQ = [0, 2, 1, 4, 3, 5, 2, 0, 4, 1, 5, 3], FW_SCN = [0, 1, 2, 0, 2, 1];
 const FW_KEYS = ['s0', 's1', 'hz', 'c1', 'c2', 'c3', 'ink', 'hot'];
 const FW_ACTS = [
   { th:0, lit:0.6 }, { th:2, lit:0.75 }, { th:1, lit:1 }, { th:0, lit:1 }, { th:2, lit:1 }, { th:3, lit:1 },
@@ -14501,17 +14497,26 @@ function fwState(cfg){
     const k = Math.max(0, enter - leave);
     w.push(k); tw[FW_ACTS[i].th] += k; lit += FW_ACTS[i].lit * k;
   }
-  const P = { lit };
-  for (const key of FW_KEYS){
-    P[key] = [0, 1, 2].map(c => { let s = 0; for (let q = 0; q < 4; q++) s += tw[q] * FW_TH[q][key][c]; return s; });
-  }
   const [mb, kick] = novaKick(cfg);
-  let beat = 0, bi = 0, half = 0;
+  let beat = 0, bi = 0, half = 0, sw = 0;
+  const sc = [1, 0, 0];
   if (cfg.beatGrid){
     const bp = ((cfg.songOffset || 0) + game.songT - cfg.beatGrid.at) * cfg.beatGrid.bpm / 60;
     bi = Math.floor(bp);
     beat = Math.pow(1 - (bp - bi), 2.4);
     half = Math.pow(1 - ((bp * 2) % 1 + 1) % 1, 2);
+    // every two bars a new mood and a new far wall; they blend in over a quarter of a second
+    const u = bp / 8, k = Math.floor(u), bl = Math.min(1, (u - k) / 0.08), md = (v, n) => ((v % n) + n) % n;
+    for (let q = 0; q < tw.length; q++) tw[q] = 0;
+    while (tw.length < FW_TH.length) tw.push(0);
+    tw[FW_SEQ[md(k - 1, 12)]] += 1 - bl; tw[FW_SEQ[md(k, 12)]] += bl;
+    sc[0] = 0; sc[FW_SCN[md(k - 1, 6)]] += 1 - bl; sc[FW_SCN[md(k, 6)]] += bl;
+    sw = Math.max(0, 1 - (u - k) / 0.05);
+  }
+  while (tw.length < FW_TH.length) tw.push(0);
+  const P = { lit };
+  for (const key of FW_KEYS){
+    P[key] = [0, 1, 2].map(c => { let s = 0; for (let q = 0; q < FW_TH.length; q++) s += tw[q] * FW_TH[q][key][c]; return s; });
   }
   const down = ((bi % 4) + 4) % 4 === 0 ? beat : 0;
   let since = 99, which = -1;
@@ -14521,10 +14526,10 @@ function fwState(cfg){
   }
   // fire jets: on every strong hit, for a third of a second
   const jet = mb.ages.length && mb.ages[0] < 0.36 ? 1 - mb.ages[0] / 0.36 : 0;
-  return (FW.st = { time:game.time, x:game.worldX, lv:game.level, w, tw, P, mb, kick, beat, bi, half, down, since, which, v, jet });
+  return (FW.st = { time:game.time, x:game.worldX, lv:game.level, w, tw, P, mb, kick, beat, bi, half, down, since, which, v, jet, sc, sw });
 }
 function fwGlow(G, x, y, r, key, a){
-  for (let q = 0; q < 4; q++) if (G.tw[q] > 0.03) novaDot(x, y, r, FW_S[q][key], a * G.tw[q]);
+  for (let q = 0; q < FW_TH.length; q++) if (G.tw[q] > 0.03) novaDot(x, y, r, FW_S[q][key], a * G.tw[q]);
 }
 
 /* ---------- shapes ---------- */
@@ -14847,7 +14852,7 @@ function fwMid(G, camX, wallMode){
       if (hgt < 40) return;
       cy = up ? ct - 38 - hgt / 2 : cb + 12 + hgt / 2;
     }
-    fwBlock(G, cx - w / 2, cy - hgt / 2 + Math.sin(t * 1.1 + id) * 3 + (up ? 1 : -1) * 7 * ((id & 1) ? beat : G.half), w, hgt, a0, id);
+    fwBlock(G, cx - w / 2, cy - hgt / 2, w, hgt, a0, id);
   });
   VR(0.44, 340, (id, x) => {
     const h = q => hash1(id * 3.63 + q + sd);
@@ -14901,7 +14906,36 @@ function drawFwBack(cfg, camX){
   {
     const pat = fwBricks();
     pat.setTransform(new DOMMatrix([1.4, 0, 0, 1.4, -ameWrap(camX * 0.1, 192 * 1.4), 0]));
-    ctx.globalAlpha = 0.45 + 0.2 * lit + 0.15 * beat; ctx.fillStyle = pat; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalAlpha = 1;
+    ctx.globalAlpha = (0.45 + 0.2 * lit + 0.15 * beat) * (0.25 + 0.75 * G.sc[0]); ctx.fillStyle = pat; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalAlpha = 1;
+    if (G.sc[1] > 0.02){
+      // a hall of pointed arches with fire behind them
+      const ar = new Path2D(), inn = new Path2D();
+      vaultRow(camX, 0.1, 210, (id, x) => {
+        const hgt = 300 + 120 * hash1(id * 3.3), y0 = H + 10, yt = y0 - hgt;
+        ar.moveTo(x + 30, y0); ar.lineTo(x + 30, yt + 70); ar.quadraticCurveTo(x + 30, yt + 10, x + 105, yt); ar.quadraticCurveTo(x + 180, yt + 10, x + 180, yt + 70); ar.lineTo(x + 180, y0); ar.closePath();
+        inn.moveTo(x + 52, y0); inn.lineTo(x + 52, yt + 86); inn.quadraticCurveTo(x + 52, yt + 40, x + 105, yt + 30); inn.quadraticCurveTo(x + 158, yt + 40, x + 158, yt + 86); inn.lineTo(x + 158, y0); inn.closePath();
+      });
+      const ag = ctx.createLinearGradient(0, 80, 0, H);
+      ag.addColorStop(0, injC(P.c1, 0.2 * G.sc[1])); ag.addColorStop(1, injC(P.c2, (0.5 + 0.2 * beat) * G.sc[1]));
+      ctx.fillStyle = ag; ctx.fill(inn);
+      ctx.lineJoin = 'round'; ctx.strokeStyle = injC(P.c3, (0.4 + 0.3 * beat) * G.sc[1]); ctx.lineWidth = 3; ctx.stroke(ar); ctx.lineWidth = 1.5; ctx.stroke(inn);
+    }
+    if (G.sc[2] > 0.02){
+      // a lattice of diamonds that lights on the beat, and a turning sunburst
+      const hw = 54, hh = 30, sh = camX * 0.06, i0 = Math.floor(sh / hw) - 1, lines = new Path2D(), on = new Path2D(), rays = new Path2D();
+      for (let i = i0; i < i0 + W / hw + 3; i++) for (let j = (i & 1) ? 1 : 0; j < H / hh + 1; j += 2){
+        if (hash1(i * 12.9 + j * 78.2 + bi * 3.7) < 0.86) continue;
+        ameRhomb(on, i * hw - sh, j * hh, hw, hh);
+      }
+      const o = -ameWrap(sh, hw * 2) + hw;
+      for (let m = -10; m < 20; m++){ const xi = o + m * hw * 2; lines.moveTo(xi, 0); lines.lineTo(xi + 972, H); lines.moveTo(xi, 0); lines.lineTo(xi - 972, H); }
+      for (let k = 0; k < 14; k++){ const a0 = t * 0.15 + click + k * 0.4488; rays.moveTo(W * 0.6, H * 0.5); rays.arc(W * 0.6, H * 0.5, 420, a0, a0 + 0.17); rays.closePath(); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = injC(P.c2, (0.06 + 0.06 * beat) * G.sc[2]); ctx.fill(rays);
+      ctx.strokeStyle = injC(P.c2, (0.16 + 0.08 * beat) * G.sc[2]); ctx.lineWidth = 1.5; ctx.stroke(lines);
+      ctx.fillStyle = injC(P.c2, (0.08 + 0.22 * beat) * G.sc[2]); ctx.fill(on);
+      ctx.restore();
+    }
     const g = ctx.createLinearGradient(0, H * 0.4, 0, H);
     g.addColorStop(0, injC(P.hz, 0)); g.addColorStop(1, injC(P.hz, 0.3 + 0.12 * lit + 0.14 * beat));
     ctx.fillStyle = g; ctx.fillRect(-20, H * 0.4, W + 40, H * 0.6 + 20);
@@ -15362,6 +15396,7 @@ function drawFwFront(cfg, segs, camX){
     if (down > 0.03 && settings.flashes && settings.deco){
       ctx.strokeStyle = injC(P.c2, 0.45 * down); ctx.lineWidth = 6 + 10 * down; ctx.strokeRect(0, 0, W, H);
     }
+    if (G.sw > 0.02 && settings.flashes){ ctx.fillStyle = injC(P.hz, 0.22 * G.sw); ctx.fillRect(-20, -20, W + 40, H + 40); }
   }
 }
 
