@@ -1712,6 +1712,29 @@ const LEVELS = [
     card:'linear-gradient(115deg,#000000 0%,#1c2402 26%,#a8c814 46%,#ffd83a 56%,#3a4a04 74%,#000000 100%)',
     bg1:'#020400', bg2:'#101602', block:'#000000', blockDark:'#000000',
     edge:'#c8eb28', trail:'#ffffff', player:'#ffffff'
+  },
+  {
+    // Flamewall: one minute of the song from 0:16. 150 BPM, bars of 1.6 s from 16.14; a portal on
+    // every fourth bar. 16 build → 22.5 (1.2x) → 28.9 the drop (1.35x, one upside-down stretch) →
+    // 35.3 mini (1.2x) → 41.7 twin waves (1.35x) → 48.1 (4x) → 54.5 spike slide (1.35x) → 60.9
+    // twins (1.2x) → 67.3 mini (1.35x) → 70.5 (4x) → 73.7 (1.35x) → 76.9 end. As hard as Aeternus:
+    // its speed and its gap.
+    id:'flamewall', name:'Flamewall', creator:'UNarwall', stars:10,
+    diff:'EXTREME DEMON', face:'extremeDemon',
+    speed:350, gap:112, duration:79.45, seed:160150, spikeChance:.45, spikeH:11, dualEighths:true, dualSixteenths:0.4,
+    midObstacles:false, pulse:false, effect:'flame', wallStyle:'open',
+    wallAlpha:0.4, tunnelAlpha:0.6, chaosShake:4,
+    songOffset:16, beatGrid:{ bpm:150, at:16.14 },
+    speedTimes:[[22.54, 1.2], [28.94, 1.35, true], [35.34, 1.2], [41.74, 1.35], [48.14, 1.6], [54.54, 1.35], [60.94, 1.2], [67.34, 1.35], [70.54, 1.6], [73.74, 1.35]],
+    secTimes:[22.54, 28.94, 35.34, 41.74, 48.14, 54.54, 60.94, 67.34, 70.54, 73.74],
+    gravTimes:[30.54, 33.74],
+    // fractions of the length for song seconds: mini 35.3-41.7 and 67.3-70.5, twin waves
+    // 41.7-48.1 and 60.9-67.3, slide 54.5-58
+    miniZones:[[0.2877, 0.3844], [0.8304, 0.8818]], dualZones:[[0.3874, 0.4931], [0.7308, 0.8274]], slideZones:[[0.622, 0.6808]],
+    song:'audio/flamewall.mp3',
+    card:'linear-gradient(115deg,#140000 0%,#7a0a00 24%,#ff5a14 44%,#ffd24a 56%,#c81e00 74%,#140000 100%)',
+    bg1:'#0a0000', bg2:'#460600', block:'#080000', blockDark:'#080000',
+    edge:'#ff7832', trail:'#ffffff', player:'#ffffff'
   }
 ];
 // secret levels stay hidden until revealed (Limbo: click the subscribe button)
@@ -1729,7 +1752,7 @@ const DIFF_RANK = { 'EASY':0, 'NORMAL':1, 'HARD':2, 'HARDER':3, 'INSANE':4,
 // poocubed, Aeternus, Green Bullet, Amethyst, Zodiac, Thinking Space II, Kocmoc Unleashed,
 // Angelicide, Defeated Circles, Slaughterhouse, Tidal Wave, Grief)
 const HARD_ORDER = ['bloodlust', 'deathcorridor', 'ashley', 'heliopolis', 'orbit', 'anathema', 'limbo', 'society', 'Nullscapes', 'abyssalmaw',
-  'grief', 'tidalwave', 'slaughterhouse', 'golden', 'defeated', 'prismriot', 'monolith', 'mindvault', 'novacircuit', 'amethyst', 'greenbullet', 'aeternus', 'poocubed'];
+  'grief', 'tidalwave', 'slaughterhouse', 'golden', 'defeated', 'prismriot', 'monolith', 'mindvault', 'novacircuit', 'amethyst', 'greenbullet', 'flamewall', 'aeternus', 'poocubed'];
 // one number for "how hard": the difficulty label first, then the order above
 const hardKey = lv => (DIFF_RANK[lv.diff] ?? 5) * 100 + HARD_ORDER.indexOf(lv.id) + 1;
 LEVELS.sort((a, b) => hardKey(a) - hardKey(b));
@@ -2847,8 +2870,9 @@ function buildHub(){
 }
 
 /* ---------- what's new ---------- */
-const NEWS_VER = 8;
+const NEWS_VER = 9;
 const NEWS = [
+  ['\u{1F525}', 'New level: Flamewall (UNarwall) - a forge with torches on the beat, fire jets and a wall of fire behind you', 'Nový level: Flamewall (UNarwall) – výheň s pochodněmi do rytmu, ohnivými gejzíry a stěnou ohně za zády'],
   ['\u{1F3C6}', 'New level: The Golden (BoBoBoBoBoBoBo) - a dark golden machine cave with lightning on the beat', 'Nový level: The Golden (BoBoBoBoBoBoBo) – temná zlatá strojovna s blesky do rytmu'],
   ['\u23F1', 'The long levels are now about 50 seconds', 'Dlouhé levely mají teď kolem 50 sekund'],
   ['\u{1F504}', 'One upside-down stretch per level at most', 'V každém levelu je nejvýš jeden úsek vzhůru nohama'],
@@ -4398,7 +4422,7 @@ function saveSettings(){
 // measured loudness (LUFS) of the part of each song a level plays; louder songs are
 // turned down to the quietest one so every level sounds equally loud
 // (a new song without an entry plays at the slider volume)
-const SONG_LUFS = { 'audio/stereo.mp3':-9.64, 'audio/outerspace.mp3':-7.16, 'audio/nightmare.mp3':-9.81, 'audio/deadlocked.mp3':-6.8, 'audio/skeletal.mp3':-7.23, 'audio/ninecircles.mp3':-9, 'audio/denouement.mp3':-8.5, 'audio/bloodlust.mp3':-8.54, 'audio/tidalwave.mp3':-4.62, 'audio/orbit.mp3':-3.92, 'audio/heliopolis.mp3':-9.14, 'audio/anathema.mp3':-4.93, 'audio/slaughterhouse.mp3':-7.39, 'audio/ashley.mp3':-5.3, 'audio/deathcorridor.mp3':-6.96, 'audio/limbo.mp3':-4.55, 'audio/grief.mp3':-8.99, 'audio/defeated.mp3':-8.09, 'audio/society.aac':-3.2, 'audio/monolith.mp3':-4.63, 'audio/shardlight.mp3':-7.83, 'audio/prismriot.mp3':-9, 'audio/mindvault.mp3':-5.83, 'audio/zodiac.mp3':-6.7, 'audio/aeternus.mp3':-8.8, 'audio/amethyst.mp3':-6.09, 'audio/greenbullet.mp3':-2.88, 'audio/poocubed.mp3':-12.73, 'audio/golden.mp3':-7.35 };
+const SONG_LUFS = { 'audio/stereo.mp3':-9.64, 'audio/outerspace.mp3':-7.16, 'audio/nightmare.mp3':-9.81, 'audio/deadlocked.mp3':-6.8, 'audio/skeletal.mp3':-7.23, 'audio/ninecircles.mp3':-9, 'audio/denouement.mp3':-8.5, 'audio/bloodlust.mp3':-8.54, 'audio/tidalwave.mp3':-4.62, 'audio/orbit.mp3':-3.92, 'audio/heliopolis.mp3':-9.14, 'audio/anathema.mp3':-4.93, 'audio/slaughterhouse.mp3':-7.39, 'audio/ashley.mp3':-5.3, 'audio/deathcorridor.mp3':-6.96, 'audio/limbo.mp3':-4.55, 'audio/grief.mp3':-8.99, 'audio/defeated.mp3':-8.09, 'audio/society.aac':-3.2, 'audio/monolith.mp3':-4.63, 'audio/shardlight.mp3':-7.83, 'audio/prismriot.mp3':-9, 'audio/mindvault.mp3':-5.83, 'audio/zodiac.mp3':-6.7, 'audio/aeternus.mp3':-8.8, 'audio/amethyst.mp3':-6.09, 'audio/greenbullet.mp3':-2.88, 'audio/poocubed.mp3':-12.73, 'audio/golden.mp3':-7.35, 'audio/flamewall.mp3':-3.26 };
 const SONG_TARGET = -9.8;
 function songGain(src){
   const k = Object.keys(SONG_LUFS).find(p => src && src.endsWith(p));
@@ -5544,6 +5568,20 @@ function drawPentagram(cx, cy, r, t){
 /* per-level animated background effects */
 /* Sectioned levels change theme in equal parts of the level, like the real ones */
 const LEVEL_PALS = {
+  // Flamewall: the deco mixes its own mood colours (11 parts)
+  flame: [
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ff7832' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ff5050' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ffaa3c' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ff7832' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ff5050' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ffdc5a' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ffaa3c' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ff5050' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ff7832' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ffdc5a' },
+    { bg1:'#0a0000', bg2:'#460600', block:'#080000', dark:'#080000', edge:'#ffaa3c' }
+  ],
   // The Golden: the deco mixes its own mood colours (10 parts)
   gold: [
     { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#8ca51e' },
@@ -14426,6 +14464,684 @@ function drawGdFront(cfg, segs, camX){
 }
 
 /* ============================================================
+   FLAMEWALL deco (effect 'flame'): a forge. Red-hot brick, runes that flare on the
+   beat, forge blocks with burning eyes, white-rimmed spikes, saw gears, chains,
+   falls of lava, flames on every floor, fire jets that erupt on the loud hits,
+   fireballs, embers, and a wall of fire that follows the wave along the left edge
+   of the screen. Corners spit sparks when the wave turns on them, every beat has a
+   torch, every part change a pillar of fire. Four moods: ember, orange, crimson,
+   white-hot. Song seconds: 16 build → 22.5 → 28.9 the drop → 35.3 mini → 41.7
+   twins → 48.1 (4x) → 54.5 spike slide → 60.9 twins → 67.3 mini → 70.5 (4x) → 73.7 → 76.9
+   ============================================================ */
+const FW = { st:null, pat:null };
+const FW_TH = [
+  { s0:[10,0,0], s1:[70,6,0],    hz:[255,60,10],  c1:[110,14,4], c2:[255,90,30],  c3:[255,210,90],  ink:[255,120,50], hot:[255,240,200] }, // ember
+  { s0:[14,4,0], s1:[120,36,0],  hz:[255,130,20], c1:[150,50,4], c2:[255,150,40], c3:[255,235,120], ink:[255,170,60], hot:[255,250,215] }, // orange
+  { s0:[12,0,0], s1:[84,0,4],    hz:[240,24,16],  c1:[124,6,6],  c2:[240,40,30],  c3:[255,160,90],  ink:[255,66,46],  hot:[255,228,200] }, // crimson
+  { s0:[20,6,0], s1:[150,64,0],  hz:[255,190,40], c1:[180,80,6], c2:[255,200,60], c3:[255,250,170], ink:[255,220,90], hot:[255,255,240] }  // white-hot
+];
+const FW_KEYS = ['s0', 's1', 'hz', 'c1', 'c2', 'c3', 'ink', 'hot'];
+const FW_ACTS = [
+  { th:0, lit:0.6 }, { th:2, lit:0.75 }, { th:1, lit:1 }, { th:0, lit:1 }, { th:2, lit:1 }, { th:3, lit:1 },
+  { th:1, lit:1 },   { th:2, lit:1 },    { th:0, lit:1 }, { th:3, lit:1 }, { th:1, lit:1 }
+];
+const FW_S = FW_TH.map(T => { const o = {}; for (const k of FW_KEYS) o[k] = T[k].join(','); return o; });
+const FW_BLK = 'rgba(8,0,0,';
+
+function fwState(cfg){
+  const st = FW.st;
+  if (st && st.time === game.time && st.x === game.worldX && st.lv === game.level) return st;
+  const sx = game.level.secX || [], n = FW_ACTS.length, v = cfg.speed * (game.speedMult || 1), bl = v * 0.4;
+  const f = b => { const q = Math.max(0, Math.min(1, (game.worldX - b) / bl + 0.5)); return q * q * (3 - 2 * q); };
+  const w = [], tw = [0, 0, 0, 0];
+  let lit = 0;
+  for (let i = 0; i < n; i++){
+    const enter = i === 0 ? 1 : (i - 1 < sx.length ? f(sx[i - 1]) : 0), leave = i < sx.length ? f(sx[i]) : 0;
+    const k = Math.max(0, enter - leave);
+    w.push(k); tw[FW_ACTS[i].th] += k; lit += FW_ACTS[i].lit * k;
+  }
+  const P = { lit };
+  for (const key of FW_KEYS){
+    P[key] = [0, 1, 2].map(c => { let s = 0; for (let q = 0; q < 4; q++) s += tw[q] * FW_TH[q][key][c]; return s; });
+  }
+  const [mb, kick] = novaKick(cfg);
+  let beat = 0, bi = 0, half = 0;
+  if (cfg.beatGrid){
+    const bp = ((cfg.songOffset || 0) + game.songT - cfg.beatGrid.at) * cfg.beatGrid.bpm / 60;
+    bi = Math.floor(bp);
+    beat = Math.pow(1 - (bp - bi), 2.4);
+    half = Math.pow(1 - ((bp * 2) % 1 + 1) % 1, 2);
+  }
+  const down = ((bi % 4) + 4) % 4 === 0 ? beat : 0;
+  let since = 99, which = -1;
+  for (let k = 0; k < sx.length; k++){
+    const ds = (game.worldX - sx[k]) / v;
+    if (ds >= 0 && ds < since){ since = ds; which = k + 1; }
+  }
+  // fire jets: on every strong hit, for a third of a second
+  const jet = mb.ages.length && mb.ages[0] < 0.36 ? 1 - mb.ages[0] / 0.36 : 0;
+  return (FW.st = { time:game.time, x:game.worldX, lv:game.level, w, tw, P, mb, kick, beat, bi, half, down, since, which, v, jet });
+}
+function fwGlow(G, x, y, r, key, a){
+  for (let q = 0; q < 4; q++) if (G.tw[q] > 0.03) novaDot(x, y, r, FW_S[q][key], a * G.tw[q]);
+}
+
+/* ---------- shapes ---------- */
+// a flame from a base at (cx, by): up (dn -1) or hanging down (dn 1); ph makes the tip sway
+function fwFlame(p, cx, by, w, h, ph, dn){
+  const sx = Math.sin(ph) * w * 0.35, s2 = Math.sin(ph * 1.7 + 1) * w * 0.2;
+  p.moveTo(cx - w / 2, by);
+  p.quadraticCurveTo(cx - w * 0.58 + s2, by + dn * h * 0.5, cx + sx, by + dn * h);
+  p.quadraticCurveTo(cx + w * 0.58 + s2, by + dn * h * 0.5, cx + w / 2, by);
+  p.closePath();
+}
+// three flame paths (outer, middle, heart) filled together by fwFire
+function fwFireAdd(F3, cx, by, w, h, ph, dn){
+  fwFlame(F3[0], cx, by, w, h, ph, dn);
+  fwFlame(F3[1], cx, by, w * 0.62, h * 0.68, ph + 0.5, dn);
+  fwFlame(F3[2], cx, by, w * 0.3, h * 0.38, ph + 1, dn);
+}
+function fwFire(G, F3, a){
+  const { P } = G;
+  ctx.fillStyle = injC(P.c2, 0.85 * a); ctx.fill(F3[0]);
+  ctx.fillStyle = injC(P.c3, 0.9 * a); ctx.fill(F3[1]);
+  ctx.fillStyle = injC(P.hot, 0.95 * a); ctx.fill(F3[2]);
+  if (novaG){ novaG.fillStyle = injC(P.c2, 0.6 * a); novaG.fill(F3[0]); }
+}
+const fwF3 = () => [new Path2D(), new Path2D(), new Path2D()];
+// a saw gear: a dark star of blades with a burning heart
+function fwSaw(G, cx, cy, R, n, rot, a){
+  const { P, beat } = G, p = new Path2D(), q = new Path2D();
+  ameStar(p, cx, cy, R, n, rot, 0.66);
+  ameStar(q, cx, cy, R * 0.62, n, -rot * 1.4, 0.7);
+  fwGlow(G, cx, cy, R * 1.8, 'hz', (0.2 + 0.25 * beat) * a);
+  ctx.lineJoin = 'miter';
+  ctx.fillStyle = FW_BLK + (0.95 * a).toFixed(3) + ')'; ctx.fill(p);
+  ctx.strokeStyle = injC(P.c2, 0.95 * a); ctx.lineWidth = 2; ctx.stroke(p);
+  ctx.fillStyle = injC(P.c1, 0.9 * a); ctx.fill(q);
+  ctx.strokeStyle = injC(P.c3, 0.8 * a); ctx.lineWidth = 1.2; ctx.stroke(q);
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.4);
+  g.addColorStop(0, injC(P.hot, a)); g.addColorStop(0.5, injC(P.c3, 0.9 * a)); g.addColorStop(1, injC(P.c2, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * (0.4 + 0.06 * beat), 0, 6.2832); ctx.fill();
+  if (novaG){ novaG.strokeStyle = injC(P.c2, 0.5 * a); novaG.lineWidth = 4; novaG.stroke(p); }
+}
+// a forge block with two burning eyes (a circle with a triangle in it), spikes on its sides
+function fwBlock(G, x, y, w, h, a, id){
+  const { P, beat, bi } = G, t = game.time;
+  ctx.fillStyle = FW_BLK + (0.9 * a).toFixed(3) + ')'; ctx.fillRect(x, y, w, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, injC(P.c1, 0.75 * a)); g.addColorStop(1, injC(P.c1, 0.2 * a));
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  const ln = new Path2D(), eyes = new Path2D(), tri = new Path2D(), sp = new Path2D(), spf = new Path2D();
+  ln.rect(x, y, w, h); ln.rect(x + 8, y + 8, w - 16, h - 16);
+  for (let k = 0; k < 4; k++){ const bx = x + 14 + (w - 40) * hash1(id * 3.1 + k), by = y + 14 + (h - 28) * hash1(id * 5.7 + k); ln.rect(bx, by, 16, 6); }
+  const er = Math.min(w * 0.17, h * 0.3), ey = y + h * 0.5, look = Math.sin(t * 1.3 + id) * er * 0.2;
+  for (const sd of [-1, 1]){
+    const ex = x + w / 2 + sd * w * 0.22;
+    ameRing(eyes, ex, ey, er);
+    tri.moveTo(ex - sd * er * 0.6 + look, ey - er * 0.6); tri.lineTo(ex + sd * er * 0.7 + look, ey); tri.lineTo(ex - sd * er * 0.6 + look, ey + er * 0.6); tri.closePath();
+    fwGlow(G, ex + look, ey, er * (2 + 1.2 * beat), 'c3', (0.45 + 0.4 * beat) * a);
+  }
+  gdSpike(sp, spf, x + w / 2, y + h, Math.min(46, w * 0.4), 26 + 6 * (((id + bi) & 1) ? beat : 0), 1);
+  ctx.fillStyle = injC(P.c1, 0.8 * a); ctx.fill(spf);
+  ctx.fillStyle = injC(P.c1, 0.6 * a); ctx.fill(eyes);
+  ctx.lineJoin = 'miter';
+  ctx.strokeStyle = injC(P.c3, (0.8 + 0.2 * beat) * a); ctx.lineWidth = 1.8; ctx.stroke(ln); ctx.stroke(eyes); ctx.stroke(sp);
+  ctx.fillStyle = injC(P.c2, a); ctx.fill(tri);
+  ctx.strokeStyle = injC(P.hot, a); ctx.lineWidth = 1.5; ctx.stroke(tri);
+  if (novaG){ novaG.strokeStyle = injC(P.c2, (0.3 + 0.3 * beat) * a); novaG.lineWidth = 4; novaG.stroke(ln); novaG.fillStyle = injC(P.c3, a); novaG.fill(tri); }
+}
+// red-hot bricks for the walls and the far wall
+function fwBricks(){
+  if (FW.pat) return FW.pat;
+  const [c, g] = injCanvas(192, 128);
+  for (let j = 0; j < 4; j++) for (let i = -1; i < 4; i++){
+    const x = i * 64 + (j % 2 ? 32 : 0), y = j * 32, k = hash1(((i + 4) % 3) * 7.3 + j * 3.1);
+    if (k < 0.45) continue;
+    g.fillStyle = k > 0.8 ? 'rgba(255,150,70,.22)' : 'rgba(0,0,0,.3)';
+    g.fillRect(x + 6, y + 6, 52, 20);
+    g.strokeStyle = 'rgba(255,170,90,.3)'; g.lineWidth = 1.5; g.strokeRect(x + 6, y + 6, 52, 20);
+  }
+  return FW.pat = ctx.createPattern(c, 'repeat');
+}
+// a rune: a few strokes picked by its number
+function fwRune(p, cx, cy, s, k){
+  const R = [[[-1, -1, 1, -1], [1, -1, -0.2, 0], [-0.2, 0, 1, 1], [1, 1, -1, 1]], [[-1, -1, 0, 0], [1, -1, 0, 0], [0, 0, 0, 1]], [[-1, 1, -1, -1], [-1, -1, 1, 1], [1, 1, 1, -1]],
+             [[-1, 0, 1, 0], [0, -1, 0, 1], [-0.6, -0.6, 0.6, 0.6]], [[-1, -1, 1, -1], [0, -1, 0, 1], [-1, 1, 1, 1]], [[-1, 1, 0, -1], [0, -1, 1, 1], [-0.5, 0.2, 0.5, 0.2]]][k % 6];
+  for (const [a, b, c, d] of R){ p.moveTo(cx + a * s, cy + b * s); p.lineTo(cx + c * s, cy + d * s); }
+}
+
+/* forge blocks, saw gears and chains: dim far behind the corridor, or bright inside the walls */
+function fwMid(G, camX, wallMode){
+  const t = game.time, { P, beat, bi } = G, a0 = wallMode ? 1 : 0.5, sd = wallMode ? 80 : 0;
+  const VR = (par, sp, fn) => vaultRow(camX, wallMode ? 1 : par, sp, fn);
+  const click = (bi + 1 - beat) * 0.2618;
+  VR(0.34, 300, (id, x) => {
+    const h = q => hash1(id * 4.51 + q + sd);
+    if (h(1) < 0.35) return;
+    const up = h(2) < 0.5, cx = x + 150 + (h(3) - 0.5) * 140;
+    let w = 110 + 70 * h(4), hgt = 70 + 40 * h(5), cy = up ? 30 + 120 * h(6) : H - 30 - 120 * h(6);
+    if (wallMode){
+      const [ct, cb] = injCorr(camX + cx), room = up ? ct : H - cb;
+      hgt = Math.min(hgt, room - 50); w = Math.min(w, hgt * 2.2);
+      if (hgt < 40) return;
+      cy = up ? ct - 38 - hgt / 2 : cb + 12 + hgt / 2;
+    }
+    fwBlock(G, cx - w / 2, cy - hgt / 2 + Math.sin(t * 1.1 + id) * 3, w, hgt, a0, id);
+  });
+  VR(0.44, 340, (id, x) => {
+    const h = q => hash1(id * 3.63 + q + sd);
+    if (h(1) < 0.25) return;
+    const cx = x + 170 + (h(3) - 0.5) * 180, dir = h(6) < 0.5 ? -1 : 1;
+    let R = 30 + 34 * h(2), cy = 70 + (H - 140) * h(4);
+    if (wallMode){
+      const [ct, cb] = injCorr(camX + cx), up = h(4) >= 0.5, room = up ? ct : H - cb;
+      R = Math.min(R, room * 0.42);
+      if (R < 15) return;
+      cy = up ? ct - room * 0.5 : cb + room * 0.5;
+    }
+    fwSaw(G, cx, cy, R, h(7) < 0.5 ? 8 : 10, dir * (t * 1.1 + click), a0);
+  });
+  {
+    const ch = new Path2D(), sp = new Path2D(), spf = new Path2D();
+    VR(0.52, 230, (id, x) => {
+      const h = q => hash1(id * 6.27 + q + sd);
+      if (h(1) < 0.4) return;
+      const x0 = x + 115 + (h(2) - 0.5) * 130, sw = Math.sin(t * (1 + 0.5 * h(3)) + id * 2.3) * 0.1;
+      let len = 60 + 160 * h(4);
+      if (wallMode){
+        const [ct] = injCorr(camX + x0);
+        len = Math.min(len, ct - 46);
+        if (len < 30) return;
+      }
+      const ex = x0 + Math.sin(sw) * len, ey = Math.cos(sw) * len - 8;
+      gdChain(ch, x0, -8, ex, ey);
+      gdSpike(sp, spf, ex, ey, 30, 34, 1);
+    });
+    ctx.strokeStyle = FW_BLK + (0.95 * a0).toFixed(3) + ')'; ctx.lineWidth = 6; ctx.stroke(ch);
+    ctx.strokeStyle = injC(P.c2, 0.8 * a0); ctx.lineWidth = 1.5; ctx.stroke(ch);
+    ctx.fillStyle = injC(P.c1, 0.85 * a0); ctx.fill(spf);
+    ctx.strokeStyle = injC(P.c3, (0.85 + 0.15 * beat) * a0); ctx.lineWidth = 1.6; ctx.lineJoin = 'miter'; ctx.stroke(sp);
+  }
+}
+
+/* ---------- back ---------- */
+function drawFwBack(cfg, camX){
+  const t = game.time, G = fwState(cfg), { P, beat, kick, bi, half, jet, mb } = G, lit = P.lit;
+  novaBloomBegin();
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, injC(P.s0, 1));
+  sky.addColorStop(0.55, injC(P.s1.map(v => v * (0.55 + 0.35 * lit + 0.16 * beat)), 1));
+  sky.addColorStop(1, injC(P.s1.map(v => v * (0.9 + 0.3 * beat)), 1));
+  ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, H + 40);
+  if (!settings.deco){ novaBloomEnd(0.2); novaBloomBegin(); return; }
+  const click = (bi + 1 - beat) * 0.2618;
+
+  // the far brick wall, lit from below
+  {
+    const pat = fwBricks();
+    pat.setTransform(new DOMMatrix([1.4, 0, 0, 1.4, -ameWrap(camX * 0.1, 192 * 1.4), 0]));
+    ctx.globalAlpha = 0.45 + 0.2 * lit + 0.15 * beat; ctx.fillStyle = pat; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(0, H * 0.4, 0, H);
+    g.addColorStop(0, injC(P.hz, 0)); g.addColorStop(1, injC(P.hz, 0.3 + 0.12 * lit + 0.14 * beat));
+    ctx.fillStyle = g; ctx.fillRect(-20, H * 0.4, W + 40, H * 0.6 + 20);
+  }
+  // runes carved in the wall; one in four flares on every beat
+  {
+    const dim = new Path2D(), on = new Path2D();
+    vaultRow(camX, 0.14, 120, (id, x) => {
+      const h = q => hash1(id * 5.3 + q);
+      if (h(1) < 0.4) return;
+      fwRune(((id - bi) % 4 + 4) % 4 === 0 ? on : dim, x + 60, 40 + (H - 80) * h(2), 10 + 8 * h(3), Math.floor(h(4) * 6));
+    });
+    ctx.lineCap = 'square';
+    ctx.strokeStyle = injC(P.c2, 0.3); ctx.lineWidth = 3; ctx.stroke(dim);
+    ctx.strokeStyle = injC(P.c3, 0.4 + 0.6 * beat); ctx.lineWidth = 3.5; ctx.stroke(on);
+    novaG.strokeStyle = injC(P.c2, 0.3 + 0.7 * beat); novaG.lineWidth = 6; novaG.stroke(on);
+    ctx.lineCap = 'butt';
+  }
+  // streaks of light falling from above, falls of lava
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 9; k++){
+    const x0 = ameWrap(k * 170 - camX * 0.12, W + 300) - 150, wd = 6 + 12 * hash1(k * 3.3);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, injC(P.c3, 0.14 + 0.1 * kick)); g.addColorStop(1, injC(P.c2, 0));
+    ctx.fillStyle = g; ctx.fillRect(x0, -10, wd, H * (0.5 + 0.5 * hash1(k * 7.1)));
+  }
+  vaultRow(camX, 0.26, 560, (id, x) => {
+    const h = q => hash1(id * 3.19 + q);
+    if (h(1) < 0.35) return;
+    const cx = x + 280 + (h(2) - 0.5) * 300, wd = 26 + 26 * h(3);
+    if (cx < -80 || cx > W + 80) return;
+    const g = ctx.createLinearGradient(cx - wd, 0, cx + wd, 0);
+    g.addColorStop(0, injC(P.c2, 0)); g.addColorStop(0.5, injC(P.c3, 0.4 + 0.2 * beat)); g.addColorStop(1, injC(P.c2, 0));
+    ctx.fillStyle = g; ctx.fillRect(cx - wd, -10, wd * 2, H + 20);
+    ctx.fillStyle = injC(P.hot, 0.7);
+    for (let k = 0; k < 12; k++){
+      const y = ameWrap(hash1(k * 7.1 + id) * H + t * (300 + 200 * hash1(k * 3.3 + id)), H + 60) - 30;
+      ctx.fillRect(cx + (hash1(k * 5.3 + id) - 0.5) * wd * 0.9 - 1.5, y, 3, 22);
+    }
+  });
+  ctx.restore();
+  vaultRow(camX, 0.26, 560, (id, x) => {
+    if (hash1(id * 3.19 + 1) < 0.35) return;
+    const cx = x + 280 + (hash1(id * 3.19 + 2) - 0.5) * 300;
+    fwGlow(G, cx, H - 4, 110, 'c3', 0.5 + 0.3 * beat);
+  });
+
+  // giant saw gears far away
+  vaultRow(camX, 0.12, 640, (id, x) => {
+    const h = q => hash1(id * 5.9 + q);
+    const cx = x + 320 + (h(1) - 0.5) * 200, cy = H * (0.25 + 0.5 * h(2)), R = 110 + 70 * h(3);
+    if (cx < -R * 1.3 || cx > W + R * 1.3) return;
+    fwSaw(G, cx, cy, R, 14, (id % 2 ? 1 : -1) * (t * 0.2 + click * 0.5), 0.32);
+  });
+  // black rock above and below
+  for (const [par, depth, jag, sd2, a] of [[0.18, 80, 36, 3, 0.8], [0.32, 54, 28, 9, 0.92]]){
+    for (const side of [-1, 1]){
+      const p = aetThorns(camX, par, 26, side, depth, jag, sd2 + side);
+      ctx.fillStyle = FW_BLK + a + ')'; ctx.fill(p);
+      ctx.strokeStyle = injC(P.c2, 0.35 + 0.3 * beat); ctx.lineWidth = 1.2; ctx.stroke(p);
+    }
+  }
+
+  fwMid(G, camX, false);
+
+  // fire jets erupting from the floor (and the ceiling) on the loud hits
+  if (jet > 0){
+    const F3 = fwF3(), k = mb.idx;
+    for (let j = 0; j < 6; j++){
+      const x = W * hash1(k * 1.7 + j * 3.9), up = hash1(k + j * 5.1) < 0.7, hgt = (140 + 220 * hash1(k * 2.3 + j)) * Math.sin(Math.min(1, (1 - jet) * 2.2) * Math.PI * 0.5) * (0.5 + 0.5 * jet);
+      fwFireAdd(F3, x, up ? H + 6 : -6, 50 + 30 * hash1(j * 7.7 + k), hgt, t * 14 + j, up ? -1 : 1);
+      fwGlow(G, x, up ? H : 0, 150, 'c2', 0.6 * jet);
+    }
+    fwFire(G, F3, 0.9);
+  }
+  // a row of flames along the bottom and small ones hanging from the top, dancing with the beat
+  {
+    const F3 = fwF3();
+    vaultRow(camX, 0.62, 44, (id, x) => {
+      const h = hash1(id * 4.7), j = hash1(id * 9.3 + bi * 1.9), hgt = 26 + 44 * h + 46 * beat * j;
+      fwFireAdd(F3, x + 22, H + 6, 34 + 14 * h, hgt, t * (5 + 3 * h) + id, -1);
+      if (id % 3 === 0) fwFireAdd(F3, x + 22, -6, 26, hgt * 0.5, t * 6 + id, 1);
+    });
+    fwFire(G, F3, 0.8);
+  }
+  // fireballs crossing the sky
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (let k = 0; k < 5; k++){
+    const cyc = 2.2 + 1.8 * hash1(k * 5.1), u = t / cyc + hash1(k * 2.2), n = Math.floor(u), ph = u % 1;
+    if (ph > 0.3) continue;
+    const f = ph / 0.3, sx = W * (0.3 + 0.9 * hash1(n * 3.7 + k)), sy = H * 0.4 * hash1(n * 6.1 + k) - 20;
+    const hx = sx - f * 520, hy = sy + f * 240, g = ctx.createLinearGradient(hx, hy, hx + 150, hy - 70);
+    g.addColorStop(0, injC(P.hot, Math.sin(f * Math.PI))); g.addColorStop(1, injC(P.c2, 0));
+    ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 150, hy - 70); ctx.stroke();
+    fwGlow(G, hx, hy, 26, 'c3', Math.sin(f * Math.PI));
+  }
+  ctx.restore();
+  // heat low in the forge
+  for (let k = 0; k < 5; k++){
+    const x = ameWrap(k * 300 - camX * 0.3 + t * 16, W + 500) - 250;
+    fwGlow(G, x, H - 20, 240, 'hz', 0.16 + 0.1 * beat);
+  }
+  // embers flying up, ash drifting
+  {
+    const gl = new Path2D();
+    for (let i = 0; i < 70; i++){
+      const par = 0.2 + 0.6 * hash1(i * 1.7), x = ameWrap(hash1(i * 3.1) * 2400 - camX * par + Math.sin(t * 1.1 + i) * 20, W + 40) - 20;
+      const y = ameWrap(hash1(i * 5.9) * H - t * (40 + 110 * hash1(i * 2.3)), H + 20) - 10, s = 2 + 4 * hash1(i * 7.3);
+      ctx.globalAlpha = (0.3 + 0.6 * Math.abs(Math.sin(t * (1 + 2 * hash1(i)) + i))) * (0.5 + 0.5 * lit);
+      ctx.fillStyle = injC(i % 3 === 0 ? P.hot : i % 3 === 1 ? P.c3 : P.c2, 1);
+      ctx.fillRect(x, y, s, s);
+      if (i % 7 === 0){ const k = Math.sin(t * (1.5 + hash1(i * 4.4)) + i * 3); if (k > 0.3) ameGlint(gl, x, y, (4 + 8 * hash1(i * 9.9)) * (k - 0.3)); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = injC(P.hot, 0.9); ctx.fill(gl);
+    novaG.fillStyle = injC(P.c3, 0.8); novaG.fill(gl);
+  }
+}
+
+/* ---------- front ---------- */
+function drawFwFront(cfg, segs, camX){
+  const t = game.time, G = fwState(cfg), { P, kick, beat, mb, bi, down, jet } = G, lit = P.lit;
+  if (!novaG) novaBloomBegin();
+  const [top, bot] = monoEdges(segs, camX, 160);
+  const line = (p, pts) => pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1]));
+  const divs = dualDivPolys(segs, camX);
+  const edges = [[top, -1], [bot, 1]];
+  for (const d of divs) edges.push([d.top, 1], [d.bot, -1]);
+  const walls = new Path2D(), outer = new Path2D(), ep = new Path2D();
+  if (top.length > 1){ const a = new Path2D(); line(a, top); a.lineTo(top[top.length - 1][0], -40); a.lineTo(top[0][0], -40); a.closePath(); walls.addPath(a); outer.addPath(a); }
+  if (bot.length > 1){ const b = new Path2D(); line(b, bot); b.lineTo(bot[bot.length - 1][0], H + 40); b.lineTo(bot[0][0], H + 40); b.closePath(); walls.addPath(b); outer.addPath(b); }
+  for (const d of divs){ const dp = new Path2D(); traceDivPath(dp, d); walls.addPath(dp); }
+  for (const [pts] of edges) if (pts.length > 1) line(ep, pts);
+
+  // the walls: dark red stone, bricks, bricks that glow on the beat, heat leaning in from the corridor
+  ctx.save(); ctx.clip(walls);
+  {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, FW_BLK + '.95)'); g.addColorStop(0.5, injC(ameMix([8, 0, 0], P.c1, 0.42), 0.9)); g.addColorStop(1, FW_BLK + '.95)');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+    const pat = fwBricks();
+    pat.setTransform(new DOMMatrix([1, 0, 0, 1, -ameWrap(camX, 192), 0]));
+    ctx.globalAlpha = 0.5 + 0.25 * lit + 0.2 * beat; ctx.fillStyle = pat; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalAlpha = 1;
+    if (settings.deco){
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = injC(P.hz, 0.06 + 0.05 * beat); ctx.lineWidth = 120; ctx.stroke(ep);
+      ctx.strokeStyle = injC(P.hz, 0.09 + 0.07 * beat); ctx.lineWidth = 54; ctx.stroke(ep);
+      const on = new Path2D(), i0 = Math.floor(camX / 64) - 1;
+      for (let i = i0; i < i0 + W / 64 + 3; i++) for (let j = 0; j < 17; j++){
+        if (hash1(i * 5.3 + j * 11.9 + bi * 3.1) < 0.92) continue;
+        on.rect(i * 64 + (j % 2 ? 32 : 0) - camX + 6, j * 32 + 6, 52, 20);
+      }
+      ctx.fillStyle = injC(P.c2, 0.1 + 0.4 * beat); ctx.fill(on);
+      const bx = ameWrap(t * 300, W + 1100) - 550, sg = ctx.createLinearGradient(bx, 0, bx + 230, 0);
+      sg.addColorStop(0, injC(P.c2, 0)); sg.addColorStop(0.5, injC(P.c3, 0.13)); sg.addColorStop(1, injC(P.c2, 0));
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.moveTo(bx + 160, -10); ctx.lineTo(bx + 390, -10); ctx.lineTo(bx + 230, H + 10); ctx.lineTo(bx, H + 10); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  ctx.restore();
+
+  if (settings.deco){
+    ctx.save(); ctx.clip(outer);
+    // runes in the walls
+    {
+      const dim = new Path2D(), on = new Path2D();
+      vaultRow(camX, 1, 140, (id, x) => {
+        const h = q => hash1(id * 7.9 + q);
+        if (h(1) < 0.3) return;
+        fwRune(((id - bi) % 3 + 3) % 3 === 0 ? on : dim, x + 70, 30 + (H - 60) * h(2), 8 + 6 * h(3), Math.floor(h(4) * 6));
+      });
+      ctx.lineCap = 'square';
+      ctx.strokeStyle = injC(P.c2, 0.45); ctx.lineWidth = 2.5; ctx.stroke(dim);
+      ctx.strokeStyle = injC(P.hot, 0.5 + 0.5 * beat); ctx.lineWidth = 3; ctx.stroke(on);
+      novaG.strokeStyle = injC(P.c2, 0.4 + 0.6 * beat); novaG.lineWidth = 6; novaG.stroke(on);
+      ctx.lineCap = 'butt';
+    }
+    fwMid(G, camX, true);
+    for (const side of [-1, 1]){
+      const p = aetThorns(camX, 1.3, 22, side, 30, 24, 21 + side);
+      ctx.fillStyle = '#060000'; ctx.fill(p);
+    }
+    ctx.restore();
+
+    ctx.save(); ctx.clip(walls);
+    // two glowing outlines inside every wall, arrows marching between them
+    ctx.lineJoin = 'miter'; ctx.miterLimit = 4;
+    for (const [lw, col] of [[46, injC(P.c1, 0.9)], [41, FW_BLK + '.94)'], [28, injC(P.c2, 0.75 + 0.2 * beat)], [23.5, FW_BLK + '.94)'], [11, injC(P.c3, 0.5 + 0.3 * beat)], [8, FW_BLK + '.9)']]){
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(ep);
+    }
+    novaG.lineJoin = 'miter'; novaG.strokeStyle = injC(P.c2, 0.1 + 0.16 * beat); novaG.lineWidth = 28; novaG.stroke(ep);
+    {
+      const dim = new Path2D(), on = new Path2D(), ph = Math.floor(t * 10);
+      for (const [pts, side] of edges){
+        if (pts.length < 2) continue;
+        for (const [x, y, tx, ty, id] of aetAlong(pts, camX, 38)){
+          const nx = side < 0 ? ty : -ty, ny = side < 0 ? -tx : tx, cx = x + nx * 34, cy = y + ny * 34, s = 6.5;
+          const p = ((id - ph) % 6 + 6) % 6 === 0 ? on : dim;
+          p.moveTo(cx + tx * s, cy + ty * s); p.lineTo(cx - tx * s + nx * s * 0.8, cy - ty * s + ny * s * 0.8); p.lineTo(cx - tx * s - nx * s * 0.8, cy - ty * s - ny * s * 0.8); p.closePath();
+        }
+      }
+      ctx.fillStyle = injC(P.c1, 1); ctx.fill(dim);
+      ctx.fillStyle = injC(P.hot, 1); ctx.fill(on);
+      novaG.fillStyle = injC(P.c3, 0.9); novaG.fill(on);
+    }
+    // white-rimmed spikes on the spiked stretches
+    {
+      const sp = new Path2D(), spf = new Path2D(), step = 26, sh = (cfg.spikeH || 9) + 8 + 4 * beat;
+      for (const s of segs){
+        if (!s.spikes || s.slope) continue;
+        for (let gx = Math.ceil(s.x0 / step) * step; gx < s.x1 - step; gx += step){
+          const vx = gx - camX + step / 2;
+          if (vx < -30 || vx > W + 30) continue;
+          gdSpike(sp, spf, vx, s.top - sh, step - 2, sh - 1, 1);
+          gdSpike(sp, spf, vx, s.bottom + sh, step - 2, sh - 1, -1);
+        }
+      }
+      ctx.fillStyle = injC(P.c2, 0.95); ctx.fill(spf);
+      ctx.strokeStyle = injC(P.hot, 1); ctx.lineWidth = 1.6; ctx.stroke(sp);
+      novaG.fillStyle = injC(P.c2, 0.6 + 0.3 * beat); novaG.fill(spf);
+    }
+    ctx.restore();
+  }
+
+  // the corridor edges: white-hot
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = FW_BLK + '.9)'; ctx.lineWidth = 8; ctx.stroke(ep);
+  ctx.strokeStyle = injC(P.ink, 0.97); ctx.lineWidth = 3.2 + 1.6 * beat; ctx.stroke(ep);
+  ctx.strokeStyle = injC(P.hot, 0.8 + 0.2 * beat); ctx.lineWidth = 1.3; ctx.stroke(ep);
+  novaG.lineJoin = 'round'; novaG.strokeStyle = injC(P.ink, 0.5 + 0.4 * beat); novaG.lineWidth = 10; novaG.stroke(ep);
+
+  if (settings.deco){
+    // small flames standing on every floor (and on the middle wall of the twin tunnels)
+    {
+      const F3 = fwF3();
+      for (const [pts, side] of edges){
+        if (side < 0 || pts.length < 2) continue;
+        for (const [x, y, tx, , id] of aetAlong(pts, camX, 34)){
+          if (hash1(id * 3.7) < 0.35) continue;
+          const h = hash1(id * 5.1);
+          fwFireAdd(F3, x, y + 2, 13 + 7 * h, (12 + 14 * h) * (1 + 0.6 * beat * hash1(id + bi * 1.3)) * (0.6 + 0.4 * Math.abs(tx)), t * (7 + 4 * h) + id, -1);
+        }
+      }
+      fwFire(G, F3, 0.9);
+    }
+    // a torch on both walls at every beat of the song; it roars as the wave passes
+    {
+      const F3 = fwF3(), ln = new Path2D(), cups = new Path2D();
+      for (const [wx, k] of ameBeats(cfg)){
+        const x = wx - camX;
+        if (x < -30) continue;
+        if (x > W + 30) break;
+        const [ct, cb] = injCorr(wx), bar = ((k % 4) + 4) % 4 === 0, dx = x - PLAYER_X, f = dx <= 0 ? Math.max(0, 1 + dx / (G.v * 0.35)) : 0;
+        if (bar) ln.rect(x - 0.75, ct, 1.5, cb - ct);
+        const s = (bar ? 13 : 9), hgt = s * 1.5 * (1 + 2.2 * f);
+        fwFireAdd(F3, x, ct - 1, s, hgt, t * 9 + k, 1);
+        fwFireAdd(F3, x, cb + 1, s, hgt, t * 9 + k + 2, -1);
+        ameRhomb(cups, x, ct, s * 0.5, s * 0.5); ameRhomb(cups, x, cb, s * 0.5, s * 0.5);
+        if (f > 0.02){ fwGlow(G, x, ct, 18 + 40 * f, 'c3', 0.9 * f); fwGlow(G, x, cb, 18 + 40 * f, 'c3', 0.9 * f); }
+      }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = injC(P.c2, 0.16); ctx.fill(ln);
+      ctx.restore();
+      fwFire(G, F3, 1);
+      ctx.fillStyle = '#060000'; ctx.fill(cups);
+      ctx.strokeStyle = injC(P.c3, 1); ctx.lineWidth = 1.5; ctx.stroke(cups);
+    }
+    // corners: a rivet; sparks fly when the wave turns on it
+    {
+      const riv = new Path2D(), sparks = new Path2D();
+      for (const [pts] of edges){
+        for (let i = 1; i < pts.length - 1; i++){
+          const [x, y] = pts[i];
+          if (x < -30 || x > W + 30) continue;
+          const ax = x - pts[i - 1][0], ay = y - pts[i - 1][1], bx = pts[i + 1][0] - x, by = pts[i + 1][1] - y;
+          if (Math.abs(ax * by - ay * bx) < 0.02 * (Math.hypot(ax, ay) * Math.hypot(bx, by) + 1)) continue;
+          const age = (PLAYER_X - x) / G.v, f = age >= 0 && age < 0.32 ? 1 - age / 0.32 : 0;
+          ameRhomb(riv, x, y, 4.5 + 4 * f + beat, 4.5 + 4 * f + beat);
+          if (f > 0){
+            for (let k = 0; k < 8; k++){
+              const an = k * 0.785 + i * 0.7, d0 = 8 + 40 * (1 - f), d1 = d0 + 18 * f, gy = 30 * (1 - f) * (1 - f);
+              sparks.moveTo(x + Math.cos(an) * d0, y + Math.sin(an) * d0 + gy); sparks.lineTo(x + Math.cos(an) * d1, y + Math.sin(an) * d1 + gy);
+            }
+            fwGlow(G, x, y, 18 + 44 * f, 'hot', 0.9 * f);
+          }
+        }
+      }
+      ctx.fillStyle = injC(P.hot, 1); ctx.fill(riv);
+      ctx.strokeStyle = FW_BLK + '.9)'; ctx.lineWidth = 1.5; ctx.stroke(riv);
+      ctx.strokeStyle = injC(P.c3, 0.95); ctx.lineWidth = 2; ctx.stroke(sparks);
+      novaG.strokeStyle = injC(P.c2, 1); novaG.lineWidth = 4; novaG.stroke(sparks); novaG.fillStyle = injC(P.c3, 0.7); novaG.fill(riv);
+    }
+    // a pillar of fire where the music changes
+    for (const wx of (game.level.secX || [])){
+      const x = wx - camX;
+      if (x < -160 || x > W + 160) continue;
+      const [ct, cb] = injCorr(wx);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(x - 36, 0, x + 36, 0);
+      g.addColorStop(0, injC(P.c2, 0)); g.addColorStop(0.5, injC(P.c3, 0.3 + 0.25 * beat)); g.addColorStop(1, injC(P.c2, 0));
+      ctx.fillStyle = g; ctx.fillRect(x - 36, -10, 72, H + 20);
+      ctx.restore();
+      const F3 = fwF3();
+      fwFireAdd(F3, x, cb + 2, 40, (cb - ct) * 0.42, t * 10, -1); fwFireAdd(F3, x, ct - 2, 40, (cb - ct) * 0.42, t * 10 + 2, 1);
+      fwFire(G, F3, 0.55);
+      fwSaw(G, x, ct - 34, 26, 8, t * 3, 1);
+      fwSaw(G, x, cb + 34, 26, 8, -t * 3, 1);
+    }
+    // glints running along the edges
+    {
+      const g = new Path2D(), ph = Math.floor(t * 30);
+      for (const [pts] of edges){
+        if (pts.length < 2) continue;
+        for (const [x, y, , , id] of aetAlong(pts, camX, 11)){
+          const m = ((id - ph) % 44 + 44) % 44;
+          if (m < 5) ameGlint(g, x, y, 9 - m * 1.7);
+        }
+      }
+      ctx.fillStyle = injC(P.hot, 0.95); ctx.fill(g);
+      novaG.fillStyle = injC(P.ink, 0.9); novaG.fill(g);
+    }
+    // the wave burns: a tail of flame and embers, a ring on every beat
+    if (!game.dead){
+      const px = PLAYER_X, py = game.py;
+      for (let k = 0; k < 10; k++){
+        const ph = (t * 2.6 + k / 10) % 1, x = px - 8 - ph * 90, y = py + Math.sin(k * 2.4 + t * 4) * 12 * ph - 26 * ph * ph, s = 7 * (1 - ph) + 1;
+        ctx.globalAlpha = 1 - ph; ctx.fillStyle = injC(k % 3 === 0 ? P.hot : k % 3 === 1 ? P.c3 : P.c2, 1);
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+      ctx.globalAlpha = 1;
+      fwGlow(G, px - 14, py, 34, 'c2', 0.35 + 0.3 * beat);
+      if (beat > 0.05){
+        ctx.strokeStyle = injC(P.c3, 0.6 * beat); ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(px, py, 14 + 32 * (1 - beat), 0, 6.2832); ctx.stroke();
+      }
+    }
+    // speed streaks in the fastest parts
+    const wk = G.w[5] + G.w[9];
+    if (wk > 0.05){
+      const p = new Path2D();
+      for (let i = 0; i < 24; i++){
+        const h = hash1(i * 4.1), span = W + 600, u = hash1(i * 6.7) * 2000 + t * (1600 + 1200 * h), x = W + 300 - (u % span), y = H * hash1(i * 9.3 + Math.floor(u / span));
+        p.moveTo(x, y); p.lineTo(x + 100 + 200 * h, y);
+      }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = injC(P.c3, 0.24 * wk); ctx.lineWidth = 1.6; ctx.stroke(p);
+      ctx.restore();
+    }
+    // THE FLAME WALL: fire all along the left edge of the screen, chasing the wave; it surges on the hits
+    {
+      const F3 = fwF3(), reach = 40 + 26 * lit + 56 * kick + 22 * beat;
+      for (let k = 0; k < 15; k++){
+        const y = k * 38 + 6, ph = t * (6 + 3 * hash1(k * 3.3)) + k * 1.7;
+        const sx = Math.sin(ph) * 12, len = reach * (0.6 + 0.6 * hash1(k * 5.1 + Math.floor(t * 4)));
+        for (let q = 0; q < 3; q++){
+          const wd = 46 * [1, 0.62, 0.3][q], ln = len * [1, 0.68, 0.38][q], p = F3[q];
+          p.moveTo(-6, y - wd / 2); p.quadraticCurveTo(ln * 0.5, y - wd * 0.6 + sx, ln, y + sx); p.quadraticCurveTo(ln * 0.5, y + wd * 0.6 + sx, -6, y + wd / 2); p.closePath();
+        }
+      }
+      // (kept out of the bloom, so it stays fire and does not burn out to white)
+      { const ng = novaG; novaG = null; fwFire(G, F3, 0.85); novaG = ng; }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(0, 0, 220, 0);
+      g.addColorStop(0, injC(P.c2, 0.22 + 0.2 * kick)); g.addColorStop(1, injC(P.c2, 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 220, H);
+      ctx.restore();
+    }
+    // sparks all over the screen on the strong hits
+    if (jet > 0){
+      const k = mb.idx, g = new Path2D();
+      for (let j = 0; j < 10; j++) ameGlint(g, W * hash1(k * 1.3 + j * 3.7), H * hash1(k * 2.9 + j * 5.3), (6 + 18 * hash1(k + j * 7.1)) * jet);
+      ctx.fillStyle = injC(P.hot, 0.85 * jet); ctx.fill(g);
+      novaG.fillStyle = injC(P.c3, 0.7 * jet); novaG.fill(g);
+    }
+  }
+
+  novaBloomEnd(0.28 + 0.1 * lit + 0.22 * beat + 0.22 * kick);
+  novaG = null;
+
+  // a new part: a flash, rings of fire and a burst of embers from the wave
+  if (G.which >= 1){
+    const sn = G.since, big = G.which === 2 || G.which === 5 || G.which === 9;
+    if (settings.flashes && sn < 0.6){
+      const f = 1 - sn / 0.6;
+      ctx.fillStyle = injC(P.hz, (big ? 0.55 : 0.28) * f * f); ctx.fillRect(-20, -20, W + 40, H + 40);
+      if (big){ ctx.fillStyle = injC(P.hot, 0.7 * Math.max(0, 1 - sn / 0.14)); ctx.fillRect(-20, -20, W + 40, H + 40); }
+    }
+    if (sn < 0.9 && settings.deco){
+      const f = sn / 0.9, rings = new Path2D();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const k of [0, 0.2, 0.4]){
+        const ff = f - k; if (ff <= 0) continue;
+        ameRing(rings, PLAYER_X, game.py, 30 + (big ? 720 : 470) * ff);
+      }
+      ctx.strokeStyle = injC(P.c2, 0.6 * (1 - f)); ctx.lineWidth = 12 * (1 - f) + 2; ctx.stroke(rings);
+      ctx.strokeStyle = injC(P.hot, 0.9 * (1 - f)); ctx.lineWidth = 2; ctx.stroke(rings);
+      const n = big ? 30 : 16;
+      for (let j = 0; j < n; j++){
+        const an = j * 6.2832 / n + G.which, r = 40 + (big ? 580 : 390) * f * (0.5 + 0.5 * hash1(j * 3.1 + G.which)), s = (5 + 10 * hash1(j * 5.7)) * (1 - f);
+        ctx.fillStyle = injC(j % 2 ? P.c3 : P.c2, 0.95 * (1 - f));
+        ctx.fillRect(PLAYER_X + Math.cos(an) * r - s / 2, game.py + Math.sin(an) * r - s / 2 + 60 * f * f, s, s);
+      }
+      ctx.restore();
+    }
+  }
+
+  // the title, burning
+  {
+    const ts = game.worldX / cfg.speed;
+    if (ts < 4 && settings.deco){
+      const a = Math.min(1, ts / 0.5) * Math.min(1, (4 - ts) / 0.9), y = H * 0.25, txt = 'FLAMEWALL';
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = '900 68px "Arial Black",Impact,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      const F3 = fwF3(), tw2 = ctx.measureText(txt).width;
+      for (let k = 0; k < 16; k++){ const x = W / 2 - tw2 / 2 + tw2 * (k + 0.5) / 16; fwFireAdd(F3, x, y - 14, 34, 44 + 26 * hash1(k * 3.3 + Math.floor(t * 6)) + 20 * beat, t * 9 + k, -1); }
+      fwFire(G, F3, 0.9);
+      ctx.lineWidth = 12; ctx.strokeStyle = '#140000'; ctx.strokeText(txt, W / 2, y);
+      const g = ctx.createLinearGradient(0, y - 34, 0, y + 34);
+      g.addColorStop(0, '#fff6c8'); g.addColorStop(0.4, '#ffc23a'); g.addColorStop(0.7, '#ff5a14'); g.addColorStop(1, '#b01000');
+      ctx.shadowColor = 'rgba(255,110,20,.95)'; ctx.shadowBlur = 26 + 18 * beat;
+      ctx.fillStyle = g; ctx.fillText(txt, W / 2, y);
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,240,190,.85)'; ctx.strokeText(txt, W / 2, y);
+      ctx.restore();
+    }
+  }
+
+  // the end: the wave flies out of the forge into white fire
+  {
+    const ex = game.level.length - camX;
+    if (ex < W + 280 && settings.deco){
+      const near = Math.max(0, Math.min(1, 1 - (ex - PLAYER_X) / 600));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(ex - 280, 0, ex + 10, 0);
+      g.addColorStop(0, 'rgba(255,120,30,0)'); g.addColorStop(1, 'rgba(255,235,180,.96)');
+      ctx.fillStyle = g; ctx.fillRect(ex - 280, -10, 1400, H + 20);
+      const st = new Path2D();
+      ameStar(st, ex, H / 2, 200 + 18 * beat, 14, t * 0.6, 0.7); ameStar(st, ex, H / 2, 120, 10, -t * 0.9, 0.68); ameRing(st, ex, H / 2, 70 + 8 * beat);
+      ctx.strokeStyle = 'rgba(255,225,150,' + (0.5 + 0.4 * near).toFixed(3) + ')'; ctx.lineWidth = 3; ctx.stroke(st);
+      ctx.fillStyle = 'rgba(255,230,180,' + (0.55 * near * near).toFixed(3) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40);
+      ctx.restore();
+    }
+  }
+
+  // dark red corners that breathe with the beat
+  {
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.5, H * 0.32, W * 0.5, H * 0.5, W * 0.72);
+    g.addColorStop(0, 'rgba(10,0,0,0)');
+    g.addColorStop(1, 'rgba(10,0,0,' + (0.6 + 0.14 * (1 - lit) - 0.14 * beat).toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+    if (down > 0.03 && settings.flashes && settings.deco){
+      ctx.strokeStyle = injC(P.c2, 0.45 * down); ctx.lineWidth = 6 + 10 * down; ctx.strokeRect(0, 0, W, H);
+    }
+  }
+}
+
+/* ============================================================
    TIDAL WAVE deco: five parts that follow the song, each one fading into
    the next while a giant wave sweeps across the screen:
    0 sunny beach (intro) · 1 tropical ocean (the drop) · 2 under the water ·
@@ -15273,6 +15989,7 @@ function drawEffects(cfg, camX, pulseK){
     case 'bullet': { drawGbBack(cfg, camX); break; }
     case 'poo': { drawPoBack(cfg, camX); break; }
     case 'gold': { drawGdBack(cfg, camX); break; }
+    case 'flame': { drawFwBack(cfg, camX); break; }
 
     case 'space': { // Orbit — starfield, planets, drifting orbs
       for (let i = 0; i < 50; i++){
@@ -17491,10 +18208,10 @@ function drawDualDividers(segs, camX, cfg, blockCol, blockDarkCol, edgeGlow, pul
    Skeletal): light in the background, depth in the walls, neon glow on the
    corridor edges, glints running along them, twinkling corners, dust, vignette.
    ============================================================ */
-const POLISH_OWN = { monolith:1, shardlight:1, riot:1, vault:1, nova:1, defeated:1, paradise:1, injury:1, aeternus:1, amethyst:1, bullet:1, poo:1, gold:1 };
+const POLISH_OWN = { monolith:1, shardlight:1, riot:1, vault:1, nova:1, defeated:1, paradise:1, injury:1, aeternus:1, amethyst:1, bullet:1, poo:1, gold:1, flame:1 };
 const polWrap = (v, sp) => ((v % sp) + sp) % sp;
 function drawClassicBack(cfg, camX){
-  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold' || !settings.deco) return;
+  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold' || cfg.effect === 'flame' || !settings.deco) return;
   // the levels with their own deco get a lighter touch
   const own = !!POLISH_OWN[cfg.effect], ka = own ? 0.6 : 1;
   const t = game.time, col = own && LEVEL_PALS[cfg.effect] ? levelPal()[levelSec(game.worldX)].edge : cfg.edge;
@@ -17514,7 +18231,7 @@ function drawClassicBack(cfg, camX){
   ctx.restore();
 }
 function drawClassicPolish(cfg, segs, camX, edgeCol){
-  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold') return;
+  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold' || cfg.effect === 'flame') return;
   const own = !!POLISH_OWN[cfg.effect];
   if (own && !settings.deco) return;
   const t = game.time, deco = settings.deco, open = !!game.level.blocks;
@@ -17894,6 +18611,7 @@ function render(){
         const hzc = cfg.effect === 'injury' ? ['rgba(0,10,60,.95)', '#9cc4ff', '#3a6bff', '#ffffff']
                   : cfg.effect === 'amethyst' ? ['rgba(56,0,90,.95)', '#ffb8ff', '#d650ff', '#ffffff']
                   : cfg.effect === 'gold' ? ['rgba(0,0,0,.95)', '#ffe13c', '#c8eb28', '#fffbd0']
+                  : cfg.effect === 'flame' ? ['rgba(60,0,0,.95)', '#ffd24a', '#ff5a14', '#fff6c8']
                   : ['rgba(110,0,0,.95)', '#ff3030', '#ff2020', '#ffd0d0'];
         hg.addColorStop(0, hzc[0]); hg.addColorStop(1, hzc[1]);
         ctx.fillStyle = hg;
@@ -17956,6 +18674,8 @@ function render(){
   if (cfg.effect === 'poo') drawPoFront(cfg, segs, camX);
   // The Golden: black walls with a faint circuit, a second outline, gears, chains, beat lamps, lightning, title, the golden end
   if (cfg.effect === 'gold') drawGdFront(cfg, segs, camX);
+  // Flamewall: red-hot brick walls, runes, forge blocks, torches on the beat, fire jets, the wall of fire, title, the white end
+  if (cfg.effect === 'flame') drawFwFront(cfg, segs, camX);
   // every other level: the shared polish (edge glow, wall depth, glints, dust, vignette)
   drawClassicPolish(cfg, segs, camX, edgeGlow);
 
@@ -18074,7 +18794,7 @@ function render(){
     ctx.globalAlpha = 0.16; ctx.lineWidth = tw + 26; ctx.stroke(path);
     ctx.restore();
     // dark rim on the bright / busy levels keeps the trail readable
-    if ((cfg.effect === 'monolith' && levelSec(game.worldX) === 4) || cfg.effect === 'shardlight' || cfg.effect === 'riot' || cfg.effect === 'vault' || cfg.effect === 'nova' || cfg.effect === 'defeated' || cfg.effect === 'paradise' || cfg.effect === 'injury' || cfg.effect === 'aeternus' || cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold'){
+    if ((cfg.effect === 'monolith' && levelSec(game.worldX) === 4) || cfg.effect === 'shardlight' || cfg.effect === 'riot' || cfg.effect === 'vault' || cfg.effect === 'nova' || cfg.effect === 'defeated' || cfg.effect === 'paradise' || cfg.effect === 'injury' || cfg.effect === 'aeternus' || cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold' || cfg.effect === 'flame'){
       ctx.globalAlpha = 0.45;
       ctx.strokeStyle = '#000'; ctx.lineWidth = tw + 5;
       ctx.stroke(path);
@@ -18197,7 +18917,7 @@ function render(){
   }
 
   // sectioned levels: white flash when crossing into a new section
-  if (LEVEL_PALS[cfg.effect] && cfg.effect !== 'paradise' && cfg.effect !== 'injury' && cfg.effect !== 'aeternus' && cfg.effect !== 'amethyst' && cfg.effect !== 'bullet' && cfg.effect !== 'poo' && cfg.effect !== 'gold' && !game.dead && settings.flashes){
+  if (LEVEL_PALS[cfg.effect] && cfg.effect !== 'paradise' && cfg.effect !== 'injury' && cfg.effect !== 'aeternus' && cfg.effect !== 'amethyst' && cfg.effect !== 'bullet' && cfg.effect !== 'poo' && cfg.effect !== 'gold' && cfg.effect !== 'flame' && !game.dead && settings.flashes){
     for (const sx of levelSecStarts()){
       const d = game.worldX - sx;
       if (d >= 0 && d < 240){
