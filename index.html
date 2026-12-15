@@ -1690,6 +1690,27 @@ const LEVELS = [
     card:'linear-gradient(115deg,#c4aaff 0%,#ffc4ec 24%,#ffffff 44%,#8ee8f4 58%,#ffe678 74%,#ff8cc8 100%)',
     bg1:'#c4aaff', bg2:'#ffc4ec', block:'#f0f8ff', blockDark:'#d0e8f8',
     edge:'#6028be', trail:'#ffffff', player:'#ffffff'
+  },
+  {
+    // The Golden: 30 s of the song from 2:51. 138 BPM, bars of 1.74 s starting at 172.21; a portal
+    // on every second bar. 171 → 172.2 (1.35x) → 175.7 mini (1.2x) → 179.2 twin waves (1.35x) →
+    // 182.7 the drop (4x) → 186.1 spike slide (1.35x) → 189.6 the quiet bar (1x) → 191.3 twins
+    // (1.35x) → 196.6 the way out (1.2x) → 201 end. As hard as Slaughterhouse: same speed and gap.
+    id:'golden', name:'The Golden', creator:'BoBoBoBoBoBoBo', stars:10,
+    diff:'EXTREME DEMON', face:'extremeDemon',
+    speed:370, gap:108, duration:39.15, seed:171138, spikeChance:.6, spikeH:14, dualEighths:true, dualSixteenths:0.6,
+    midObstacles:false, pulse:false, effect:'gold', wallStyle:'open',
+    wallAlpha:0.4, tunnelAlpha:0.6, chaosShake:3,
+    songOffset:171, beatGrid:{ bpm:138, at:172.21 },
+    speedTimes:[[172.21, 1.35], [175.69, 1.2], [179.17, 1.35], [182.65, 1.6, true], [186.13, 1.35], [189.60, 1], [191.34, 1.35], [196.56, 1.2]],
+    secTimes:[172.21, 175.69, 179.17, 182.65, 186.13, 189.60, 191.34, 193.08, 196.56],
+    // fractions of the length for song seconds: mini 175.7-179.2, twin waves 179.2-182.7 and
+    // 191.3-196.6, slide 186.1-189.6
+    miniZones:[[0.1509, 0.2546]], dualZones:[[0.262, 0.3776], [0.6839, 0.8639]], slideZones:[[0.5198, 0.6394]],
+    song:'audio/golden.mp3',
+    card:'linear-gradient(115deg,#000000 0%,#1c2402 26%,#a8c814 46%,#ffd83a 56%,#3a4a04 74%,#000000 100%)',
+    bg1:'#020400', bg2:'#101602', block:'#000000', blockDark:'#000000',
+    edge:'#c8eb28', trail:'#ffffff', player:'#ffffff'
   }
 ];
 // secret levels stay hidden until revealed (Limbo: click the subscribe button)
@@ -1707,7 +1728,7 @@ const DIFF_RANK = { 'EASY':0, 'NORMAL':1, 'HARD':2, 'HARDER':3, 'INSANE':4,
 // poocubed, Aeternus, Green Bullet, Amethyst, Zodiac, Thinking Space II, Kocmoc Unleashed,
 // Angelicide, Defeated Circles, Slaughterhouse, Tidal Wave, Grief)
 const HARD_ORDER = ['bloodlust', 'deathcorridor', 'ashley', 'heliopolis', 'orbit', 'anathema', 'limbo', 'society', 'Nullscapes', 'abyssalmaw',
-  'grief', 'tidalwave', 'slaughterhouse', 'defeated', 'prismriot', 'monolith', 'mindvault', 'novacircuit', 'amethyst', 'greenbullet', 'aeternus', 'poocubed'];
+  'grief', 'tidalwave', 'slaughterhouse', 'golden', 'defeated', 'prismriot', 'monolith', 'mindvault', 'novacircuit', 'amethyst', 'greenbullet', 'aeternus', 'poocubed'];
 // one number for "how hard": the difficulty label first, then the order above
 const hardKey = lv => (DIFF_RANK[lv.diff] ?? 5) * 100 + HARD_ORDER.indexOf(lv.id) + 1;
 LEVELS.sort((a, b) => hardKey(a) - hardKey(b));
@@ -2712,10 +2733,8 @@ function openLevelInfo(lv, i){
 // the heart and the info button of a level card
 function menu4Card(card, lv, i){
   // how long it is, and its number in the list (easiest = 1)
-  const th = card.querySelector('.lvThumb'), secs = levelSeconds(lv), no = LEVELS.filter(l => !isHidden(l)).indexOf(lv) + 1;
+  const th = card.querySelector('.lvThumb'), secs = levelSeconds(lv);
   if (th) th.insertAdjacentHTML('beforeend', '<span class="lvLen">\u23F1 ' + (secs ? Math.round(secs) : '~' + Math.round(lv.duration)) + ' s</span>');
-  const body = card.querySelector('.lvBody');
-  if (body) body.insertAdjacentHTML('beforeend', '<span class="lvNo">' + String(no).padStart(2, '0') + '</span>');
   if (lv.name.length > 13) card.classList.add('lvLong');
   const w = document.createElement('div');
   w.className = 'lvQuick';
@@ -4373,7 +4392,7 @@ function saveSettings(){
 // measured loudness (LUFS) of the part of each song a level plays; louder songs are
 // turned down to the quietest one so every level sounds equally loud
 // (a new song without an entry plays at the slider volume)
-const SONG_LUFS = { 'audio/stereo.mp3':-9.64, 'audio/outerspace.mp3':-7.16, 'audio/nightmare.mp3':-9.81, 'audio/deadlocked.mp3':-6.8, 'audio/skeletal.mp3':-7.23, 'audio/ninecircles.mp3':-9, 'audio/denouement.mp3':-8.5, 'audio/bloodlust.mp3':-8.54, 'audio/tidalwave.mp3':-4.62, 'audio/orbit.mp3':-3.92, 'audio/heliopolis.mp3':-9.14, 'audio/anathema.mp3':-4.93, 'audio/slaughterhouse.mp3':-7.39, 'audio/ashley.mp3':-5.3, 'audio/deathcorridor.mp3':-6.96, 'audio/limbo.mp3':-4.55, 'audio/grief.mp3':-8.99, 'audio/defeated.mp3':-8.09, 'audio/society.aac':-3.2, 'audio/monolith.mp3':-4.63, 'audio/shardlight.mp3':-7.83, 'audio/prismriot.mp3':-9, 'audio/mindvault.mp3':-5.83, 'audio/zodiac.mp3':-6.7, 'audio/aeternus.mp3':-8.8, 'audio/amethyst.mp3':-6.09, 'audio/greenbullet.mp3':-2.88, 'audio/poocubed.mp3':-12.73 };
+const SONG_LUFS = { 'audio/stereo.mp3':-9.64, 'audio/outerspace.mp3':-7.16, 'audio/nightmare.mp3':-9.81, 'audio/deadlocked.mp3':-6.8, 'audio/skeletal.mp3':-7.23, 'audio/ninecircles.mp3':-9, 'audio/denouement.mp3':-8.5, 'audio/bloodlust.mp3':-8.54, 'audio/tidalwave.mp3':-4.62, 'audio/orbit.mp3':-3.92, 'audio/heliopolis.mp3':-9.14, 'audio/anathema.mp3':-4.93, 'audio/slaughterhouse.mp3':-7.39, 'audio/ashley.mp3':-5.3, 'audio/deathcorridor.mp3':-6.96, 'audio/limbo.mp3':-4.55, 'audio/grief.mp3':-8.99, 'audio/defeated.mp3':-8.09, 'audio/society.aac':-3.2, 'audio/monolith.mp3':-4.63, 'audio/shardlight.mp3':-7.83, 'audio/prismriot.mp3':-9, 'audio/mindvault.mp3':-5.83, 'audio/zodiac.mp3':-6.7, 'audio/aeternus.mp3':-8.8, 'audio/amethyst.mp3':-6.09, 'audio/greenbullet.mp3':-2.88, 'audio/poocubed.mp3':-12.73, 'audio/golden.mp3':-7.35 };
 const SONG_TARGET = -9.8;
 function songGain(src){
   const k = Object.keys(SONG_LUFS).find(p => src && src.endsWith(p));
@@ -5519,6 +5538,19 @@ function drawPentagram(cx, cy, r, t){
 /* per-level animated background effects */
 /* Sectioned levels change theme in equal parts of the level, like the real ones */
 const LEVEL_PALS = {
+  // The Golden: the deco mixes its own mood colours (10 parts)
+  gold: [
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#8ca51e' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#c8eb28' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#78ff3c' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#c8eb28' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#ffe13c' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#78ff3c' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#8ca51e' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#ffe13c' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#ffe13c' },
+    { bg1:'#020400', bg2:'#101602', block:'#000000', dark:'#000000', edge:'#8ca51e' }
+  ],
   // poocubed: the deco mixes its own mood colours (15 parts)
   poo: [
     { bg1:'#c4aaff', bg2:'#ffc4ec', block:'#f0f8ff', dark:'#d0e8f8', edge:'#6028be' },
@@ -13569,6 +13601,599 @@ function drawPoFront(cfg, segs, camX){
 }
 
 /* ============================================================
+   THE GOLDEN deco (effect 'gold'): a black machine cave lit in olive and gold.
+   Black gears with a burning core and thin rays, circuit towers of nested outlines
+   with running dots, outlined spikes, chains that swing, rings of pixels, black
+   thorns above and below, embers, and lightning on the loud hits. The walls are
+   black with a faint circuit, a thin second outline and outlined teeth. Corners
+   spark when the wave turns on them, every beat has a lamp, every part change a
+   gate. Song seconds: 171 → 172.2 → 175.7 mini → 179.2 twins → 182.7 the drop →
+   186.1 spike slide → 189.6 the quiet bar → 191.3 twins → 196.6 the way out
+   ============================================================ */
+const GD = { st:null, pat:null };
+const GD_TH = [
+  { s0:[2,4,0], s1:[16,22,2],  hz:[120,150,10], c1:[40,52,4],  c2:[170,200,20], c3:[230,255,60],  ink:[200,235,40], hot:[250,255,200] }, // olive
+  { s0:[0,6,0], s1:[4,34,6],   hz:[60,200,30],  c1:[14,70,10], c2:[90,230,40],  c3:[220,255,70],  ink:[120,255,60], hot:[235,255,210] }, // green
+  { s0:[4,3,0], s1:[30,22,0],  hz:[220,175,15], c1:[70,52,4],  c2:[235,195,35], c3:[255,240,110], ink:[250,215,50], hot:[255,250,215] }, // gold
+  { s0:[0,1,0], s1:[6,10,2],   hz:[60,80,10],   c1:[20,28,4],  c2:[110,130,20], c3:[170,200,40],  ink:[140,165,30], hot:[220,235,170] }  // dim
+];
+const GD_KEYS = ['s0', 's1', 'hz', 'c1', 'c2', 'c3', 'ink', 'hot'];
+const GD_ACTS = [
+  { th:3, lit:0.6 }, { th:0, lit:0.85 }, { th:1, lit:0.9 }, { th:0, lit:1 }, { th:2, lit:1 },
+  { th:1, lit:1 },   { th:3, lit:0.45 }, { th:2, lit:1 },   { th:2, lit:1 }, { th:3, lit:0.5 }
+];
+const GD_S = GD_TH.map(T => { const o = {}; for (const k of GD_KEYS) o[k] = T[k].join(','); return o; });
+const GD_BLK = 'rgba(0,0,0,';
+
+function gdState(cfg){
+  const st = GD.st;
+  if (st && st.time === game.time && st.x === game.worldX && st.lv === game.level) return st;
+  const sx = game.level.secX || [], n = GD_ACTS.length, v = cfg.speed * (game.speedMult || 1), bl = v * 0.4;
+  const f = b => { const q = Math.max(0, Math.min(1, (game.worldX - b) / bl + 0.5)); return q * q * (3 - 2 * q); };
+  const w = [], tw = [0, 0, 0, 0];
+  let lit = 0;
+  for (let i = 0; i < n; i++){
+    const enter = i === 0 ? 1 : (i - 1 < sx.length ? f(sx[i - 1]) : 0), leave = i < sx.length ? f(sx[i]) : 0;
+    const k = Math.max(0, enter - leave);
+    w.push(k); tw[GD_ACTS[i].th] += k; lit += GD_ACTS[i].lit * k;
+  }
+  const P = { lit };
+  for (const key of GD_KEYS){
+    P[key] = [0, 1, 2].map(c => { let s = 0; for (let q = 0; q < 4; q++) s += tw[q] * GD_TH[q][key][c]; return s; });
+  }
+  const [mb, kick] = novaKick(cfg);
+  let beat = 0, bi = 0, half = 0;
+  if (cfg.beatGrid){
+    const bp = ((cfg.songOffset || 0) + game.songT - cfg.beatGrid.at) * cfg.beatGrid.bpm / 60;
+    bi = Math.floor(bp);
+    beat = Math.pow(1 - (bp - bi), 2.4);
+    half = Math.pow(1 - ((bp * 2) % 1 + 1) % 1, 2);
+  }
+  const down = ((bi % 4) + 4) % 4 === 0 ? beat : 0;
+  let since = 99, which = -1;
+  for (let k = 0; k < sx.length; k++){
+    const ds = (game.worldX - sx[k]) / v;
+    if (ds >= 0 && ds < since){ since = ds; which = k + 1; }
+  }
+  // lightning: on every strong hit, a bolt for a quarter of a second
+  const bolt = mb.ages.length && mb.ages[0] < 0.26 ? 1 - mb.ages[0] / 0.26 : 0;
+  return (GD.st = { time:game.time, x:game.worldX, lv:game.level, w, tw, P, mb, kick, beat, bi, half, down, since, which, v, bolt });
+}
+function gdGlow(G, x, y, r, key, a){
+  for (let q = 0; q < 4; q++) if (G.tw[q] > 0.03) novaDot(x, y, r, GD_S[q][key], a * G.tw[q]);
+}
+
+/* ---------- shapes ---------- */
+// a black gear with a burning core and thin rays that turn the other way
+function gdGearDraw(G, cx, cy, R, n, rot, a){
+  const { P, beat } = G, p = new Path2D(), rays = new Path2D();
+  gbGear(p, cx, cy, R, n, rot);
+  gdGlow(G, cx, cy, R * 1.7, 'hz', (0.14 + 0.18 * beat) * a);
+  ctx.fillStyle = GD_BLK + (0.94 * a).toFixed(3) + ')'; ctx.fill(p);
+  ctx.strokeStyle = injC(P.c1, 0.9 * a); ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke(p);
+  for (let k = 0; k < 14; k++){
+    const an = -rot * 0.7 + k * 0.4488, c = Math.cos(an), s = Math.sin(an), r1 = R * (k % 2 ? 0.66 : 0.52);
+    rays.moveTo(cx + c * R * 0.14, cy + s * R * 0.14); rays.lineTo(cx + c * r1, cy + s * r1);
+  }
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.62);
+  g.addColorStop(0, injC(P.c3, (0.95) * a)); g.addColorStop(0.45, injC(P.c2, 0.6 * a)); g.addColorStop(1, injC(P.c1, 0.15 * a));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, R * (0.6 + 0.04 * beat), 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = injC(P.hot, (0.5 + 0.4 * beat) * a); ctx.lineWidth = 1.3; ctx.stroke(rays);
+  ctx.strokeStyle = injC(P.c2, 0.8 * a); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.34, 0, 6.2832); ctx.stroke();
+  ctx.fillStyle = injC(P.hot, a);
+  ctx.beginPath(); ctx.arc(cx, cy, R * (0.1 + 0.05 * beat), 0, 6.2832); ctx.fill();
+  if (novaG){ novaG.fillStyle = injC(P.c2, (0.22 + 0.25 * beat) * a); novaG.beginPath(); novaG.arc(cx, cy, R * 0.4, 0, 6.2832); novaG.fill(); }
+}
+// a spike drawn as an outline with a smaller one inside (dn 1 points down)
+function gdSpike(lines, fill, cx, y, w, h, dn){
+  fill.moveTo(cx - w / 2, y); fill.lineTo(cx + w / 2, y); fill.lineTo(cx, y + dn * h); fill.closePath();
+  lines.moveTo(cx - w / 2, y); lines.lineTo(cx + w / 2, y); lines.lineTo(cx, y + dn * h); lines.closePath();
+  lines.moveTo(cx - w * 0.26, y + dn * h * 0.14); lines.lineTo(cx + w * 0.26, y + dn * h * 0.14); lines.lineTo(cx, y + dn * h * 0.66); lines.closePath();
+}
+// a circuit tower: nested outlines, a line down the middle, lamps on the corners
+function gdTower(G, x, w, y0, y1, a, id){
+  const { P, beat, bi } = G, t = game.time, top = Math.min(y0, y1), hgt = Math.abs(y1 - y0), dn = y1 > y0 ? 1 : -1;
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, injC(P.c1, 0.12 * a)); g.addColorStop(1, injC(P.c1, 0.75 * a));
+  ctx.fillStyle = GD_BLK + (0.8 * a).toFixed(3) + ')'; ctx.fillRect(x, top, w, hgt);
+  ctx.fillStyle = g; ctx.fillRect(x, top, w, hgt);
+  const ln = new Path2D(), dots = new Path2D(), sp = new Path2D(), spf = new Path2D();
+  ln.rect(x, top, w, hgt);
+  if (w > 30 && hgt > 30) ln.rect(x + 9, top + 9, w - 18, hgt - 18);
+  if (w > 54 && hgt > 60) ln.rect(x + 20, top + 20, w - 40, hgt - 20);
+  ln.moveTo(x + w / 2, y1 - dn * 26); ln.lineTo(x + w / 2, y1 - dn * Math.min(hgt - 6, 90));
+  for (const [dx, dy] of [[9, 9], [w - 9, 9]]) ameRing(dots, x + dx, y1 - dn * dy, 2.6);
+  ameRing(dots, x + w / 2, y1 - dn * 26, 3);
+  // a lamp running along the middle line
+  const ph = (t * (0.5 + 0.4 * hash1(id * 3.3)) + hash1(id * 7.7)) % 1, ly = y1 - dn * (26 + ph * Math.min(hgt - 32, 64));
+  gdSpike(sp, spf, x + w * 0.3, y1, w * 0.42, 22 + 4 * (((id + bi) % 2) ? beat : 0), dn);
+  if (w > 46) gdSpike(sp, spf, x + w * 0.74, y1, w * 0.34, 16, dn);
+  ctx.fillStyle = injC(P.c1, 0.55 * a); ctx.fill(spf);
+  ctx.lineJoin = 'miter';
+  ctx.strokeStyle = injC(P.c2, (0.75 + 0.2 * beat) * a); ctx.lineWidth = 1.6; ctx.stroke(ln); ctx.stroke(sp);
+  ctx.fillStyle = injC(P.c3, a); ctx.fill(dots);
+  ctx.fillStyle = injC(P.hot, a); ctx.fillRect(x + w / 2 - 2.5, ly - 2.5, 5, 5);
+  if (novaG){ novaG.strokeStyle = injC(P.c2, (0.3 + 0.3 * beat) * a); novaG.lineWidth = 3; novaG.stroke(ln); novaG.fillStyle = injC(P.c3, a); novaG.fill(dots); novaG.fillRect(x + w / 2 - 4, ly - 4, 8, 8); }
+}
+// a chain of links from (x0, y0) to (x1, y1)
+function gdChain(p, x0, y0, x1, y1){
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(L / 20)), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+  for (let k = 0; k < n; k++){
+    const cx = x0 + ux * (k + 0.5) * L / n, cy = y0 + uy * (k + 0.5) * L / n, an = Math.atan2(uy, ux), hw = k % 2 ? 4 : 7.5;
+    p.moveTo(cx + Math.cos(an) * 12, cy + Math.sin(an) * 12);
+    p.ellipse(cx, cy, 12, hw, an, 0, 6.2832);
+  }
+}
+// a faint circuit for the walls
+function gdCircuit(){
+  if (GD.pat) return GD.pat;
+  const [c, g] = injCanvas(192, 192);
+  g.strokeStyle = 'rgba(210,235,60,.5)'; g.lineWidth = 1.5;
+  g.strokeRect(14, 14, 76, 60); g.strokeRect(24, 24, 56, 40);
+  g.strokeRect(112, 100, 66, 78); g.strokeRect(122, 110, 46, 58);
+  g.beginPath(); g.moveTo(90, 44); g.lineTo(140, 44); g.lineTo(140, 100); g.moveTo(52, 74); g.lineTo(52, 150); g.lineTo(112, 150); g.moveTo(0, 170); g.lineTo(30, 170); g.lineTo(30, 192); g.moveTo(178, 30); g.lineTo(192, 30); g.stroke();
+  g.fillStyle = 'rgba(235,255,90,.8)';
+  for (const [x, y] of [[90, 44], [140, 100], [52, 74], [112, 150], [30, 170], [178, 30], [14, 14], [178, 178]]){ g.beginPath(); g.arc(x, y, 2.6, 0, 6.2832); g.fill(); }
+  return GD.pat = ctx.createPattern(c, 'repeat');
+}
+// a lightning bolt from (x, 0) down to y1
+function gdBolt(p, x, y0, y1, seed){
+  let cx = x; const n = 9;
+  p.moveTo(cx, y0);
+  for (let k = 1; k <= n; k++){
+    cx += (hash1(seed * 3.7 + k * 5.1) - 0.5) * 90;
+    const y = y0 + (y1 - y0) * k / n;
+    p.lineTo(cx, y);
+    if (k === 4 || k === 6){ p.lineTo(cx + (hash1(seed + k) - 0.5) * 150, y + 50); p.moveTo(cx, y); }
+  }
+}
+
+/* gears, circuit towers and chains: dim far behind the corridor, or bright inside the walls */
+function gdMid(G, camX, wallMode){
+  const t = game.time, { P, beat, bi } = G, a0 = wallMode ? 1 : 0.5, sd = wallMode ? 70 : 0;
+  const VR = (par, sp, fn) => vaultRow(camX, wallMode ? 1 : par, sp, fn);
+  const click = (bi + 1 - beat) * 0.2244;
+  // circuit towers from the floor and the ceiling
+  VR(0.34, 170, (id, x) => {
+    const h = q => hash1(id * 4.31 + q + sd);
+    if (h(1) < 0.3) return;
+    const up = h(2) < 0.5, w = 46 + 50 * h(3), cx = x + 20 + 70 * h(4);
+    let len = 70 + 150 * h(5);
+    if (wallMode){
+      const [ct, cb] = injCorr(camX + cx + w / 2), room = up ? ct : H - cb;
+      len = Math.min(len, room - 34);
+      if (len < 30) return;
+    }
+    gdTower(G, cx, w, up ? -10 : H + 10, up ? len : H - len, a0, id);
+  });
+  // gears
+  VR(0.42, 330, (id, x) => {
+    const h = q => hash1(id * 3.83 + q + sd);
+    if (h(1) < 0.22) return;
+    const cx = x + 165 + (h(3) - 0.5) * 170, dir = h(6) < 0.5 ? -1 : 1;
+    let R = 34 + 44 * h(2), cy = 70 + (H - 140) * h(4);
+    if (wallMode){
+      const [ct, cb] = injCorr(camX + cx), up = h(4) < 0.5, room = up ? ct : H - cb;
+      R = Math.min(R, room * 0.44);
+      if (R < 16) return;
+      cy = up ? ct - room * 0.5 : cb + room * 0.5;
+    }
+    gdGearDraw(G, cx, cy, R, h(7) < 0.5 ? 9 : 12, dir * (t * 0.6 + click), a0);
+    if (h(8) < 0.5 && R > 28) gdGearDraw(G, cx + R * 1.38, cy + R * 0.5, R * 0.5, 7, -dir * (t * 1.2 + click * 2) + 0.4, a0);
+  });
+  // chains from the ceiling, swinging; some carry a spike, some a small gear
+  {
+    const ch = new Path2D(), sp = new Path2D(), spf = new Path2D();
+    VR(0.5, 210, (id, x) => {
+      const h = q => hash1(id * 6.61 + q + sd);
+      if (h(1) < 0.35) return;
+      const x0 = x + 105 + (h(2) - 0.5) * 120, sw = Math.sin(t * (1 + 0.5 * h(3)) + id * 2.3) * 0.1;
+      let len = 60 + 170 * h(4);
+      if (wallMode){
+        const [ct] = injCorr(camX + x0);
+        len = Math.min(len, ct - 46);
+        if (len < 30) return;
+      }
+      const ex = x0 + Math.sin(sw) * len, ey = Math.cos(sw) * len - 8;
+      gdChain(ch, x0, -8, ex, ey);
+      if (h(5) < 0.6) gdSpike(sp, spf, ex, ey, 30, 34, 1);
+      else gdGearDraw(G, ex, ey + 16, 18, 7, t * 2, a0);
+    });
+    ctx.strokeStyle = GD_BLK + (0.95 * a0).toFixed(3) + ')'; ctx.lineWidth = 6; ctx.stroke(ch);
+    ctx.strokeStyle = injC(P.c1, a0); ctx.lineWidth = 1.5; ctx.stroke(ch);
+    ctx.fillStyle = injC(P.c1, 0.7 * a0); ctx.fill(spf);
+    ctx.strokeStyle = injC(P.c2, (0.8 + 0.2 * beat) * a0); ctx.lineWidth = 1.6; ctx.lineJoin = 'miter'; ctx.stroke(sp);
+  }
+}
+
+/* ---------- back ---------- */
+function drawGdBack(cfg, camX){
+  const t = game.time, G = gdState(cfg), { P, beat, kick, bi, half, bolt, mb } = G, lit = P.lit;
+  novaBloomBegin();
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, injC(P.s0, 1));
+  sky.addColorStop(0.5, injC(P.s1.map(v => v * (0.45 + 0.3 * lit + 0.14 * beat)), 1));
+  sky.addColorStop(1, injC(P.s0, 1));
+  ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, H + 40);
+  const cg = ctx.createRadialGradient(W * 0.55, H * 0.5, 10, W * 0.55, H * 0.5, W * 0.56);
+  cg.addColorStop(0, injC(P.hz, 0.07 + 0.06 * lit + 0.07 * beat)); cg.addColorStop(1, injC(P.hz, 0));
+  ctx.fillStyle = cg; ctx.fillRect(-20, -20, W + 40, H + 40);
+  if (!settings.deco){ novaBloomEnd(0.2); novaBloomBegin(); return; }
+  const click = (bi + 1 - beat) * 0.2244;
+
+  // shafts of light from above; they flare on the hits
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 6; k++){
+    const wd = 40 + 70 * hash1(k * 3.3), x0 = ameWrap(k * 250 - camX * 0.1 + 50 * Math.sin(t * 0.25 + k), W + 500) - 220;
+    const a = (0.05 + 0.06 * lit) * (0.5 + 0.5 * Math.sin(t * 0.8 + k * 1.9)) + 0.1 * kick * hash1(k * 5.5 + mb.idx);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, injC(P.c3, a)); g.addColorStop(1, injC(P.hz, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + wd, -10); ctx.lineTo(x0 + wd * 2 + 120, H + 10); ctx.lineTo(x0 - wd + 120, H + 10); ctx.fill();
+  }
+  // lightning far behind
+  if (bolt > 0){
+    const p = new Path2D();
+    gdBolt(p, W * (0.15 + 0.7 * hash1(mb.idx * 1.7)), -10, H * (0.6 + 0.3 * hash1(mb.idx * 2.9)), mb.idx);
+    if (hash1(mb.idx * 5.3) < 0.5) gdBolt(p, W * (0.15 + 0.7 * hash1(mb.idx * 3.1 + 4)), -10, H * 0.7, mb.idx + 9);
+    ctx.lineJoin = 'miter';
+    ctx.strokeStyle = injC(P.c2, 0.22 * bolt); ctx.lineWidth = 6; ctx.stroke(p);
+    ctx.strokeStyle = injC(P.hot, 0.9 * bolt); ctx.lineWidth = 1.8; ctx.stroke(p);
+    novaG.strokeStyle = injC(P.c3, 0.6 * bolt); novaG.lineWidth = 5; novaG.stroke(p);
+    ctx.fillStyle = injC(P.hz, 0.08 * bolt); ctx.fillRect(-20, -20, W + 40, H + 40);
+  }
+  ctx.restore();
+
+  // giant gears far away, turning one tooth on every beat
+  vaultRow(camX, 0.12, 620, (id, x) => {
+    const h = q => hash1(id * 5.9 + q);
+    const cx = x + 310 + (h(1) - 0.5) * 200, cy = H * (0.25 + 0.5 * h(2)), R = 120 + 70 * h(3);
+    if (cx < -R * 1.3 || cx > W + R * 1.3) return;
+    gdGearDraw(G, cx, cy, R, 14, (id % 2 ? 1 : -1) * (t * 0.12 + click * 0.5), 0.34);
+  });
+  // rings of pixels turning
+  {
+    const p = new Path2D(), q = new Path2D();
+    vaultRow(camX, 0.24, 480, (id, x) => {
+      const h = k => hash1(id * 7.1 + k);
+      if (h(1) < 0.3) return;
+      const cx = x + 240 + (h(2) - 0.5) * 200, cy = 60 + (H - 120) * h(3), R = 34 + 26 * h(4), tilt = 0.35 + 0.4 * h(5);
+      for (let k = 0; k < 18; k++){
+        const an = t * (0.8 + h(6)) * (id % 2 ? 1 : -1) + k * 0.349, sx = cx + Math.cos(an) * R, sy = cy + Math.sin(an) * R * tilt, s = 3 + 3 * (0.5 + 0.5 * Math.sin(an));
+        (k % 4 === 0 ? q : p).rect(sx - s / 2, sy - s / 2, s, s);
+      }
+    });
+    ctx.fillStyle = injC(P.c2, 0.6); ctx.fill(p);
+    ctx.fillStyle = '#5af0e0'; ctx.fill(q);
+    novaG.fillStyle = injC(P.c3, 0.6); novaG.fill(q);
+  }
+  // black thorns far away
+  for (const [par, depth, jag, sd2, a] of [[0.16, 90, 40, 3, 0.75], [0.3, 60, 30, 9, 0.9]]){
+    for (const side of [-1, 1]){
+      const p = aetThorns(camX, par, 26, side, depth, jag, sd2 + side);
+      ctx.fillStyle = GD_BLK + a + ')'; ctx.fill(p);
+      ctx.strokeStyle = injC(P.c1, 0.5 + 0.3 * beat); ctx.lineWidth = 1; ctx.stroke(p);
+    }
+  }
+
+  gdMid(G, camX, false);
+
+  // lamps on wires: a string of lights blinking in turn with the beat
+  {
+    const ln = new Path2D(), on = new Path2D(), off = new Path2D();
+    vaultRow(camX, 0.6, 250, (id, x) => {
+      if (hash1(id * 2.83 + 1) < 0.3) return;
+      const sag = 30 + 60 * hash1(id * 2.83 + 2), n = 8;
+      for (let k = 0; k <= n; k++){
+        const f = k / n, xx = x + 250 * f, yy = -4 + sag * 4 * f * (1 - f);
+        k ? ln.lineTo(xx, yy) : ln.moveTo(xx, yy);
+        if (k && k < n) ameRhomb(((k + id * 3 - bi) % 4 + 4) % 4 === 0 ? on : off, xx, yy + 8, 4, 6);
+      }
+    });
+    ctx.strokeStyle = GD_BLK + '.9)'; ctx.lineWidth = 2.5; ctx.stroke(ln);
+    ctx.fillStyle = injC(P.c1, 0.9); ctx.fill(off);
+    ctx.fillStyle = injC(P.hot, 0.6 + 0.4 * beat); ctx.fill(on);
+    novaG.fillStyle = injC(P.c3, 0.5 + 0.5 * beat); novaG.fill(on);
+  }
+  // mist low and high
+  for (let k = 0; k < 5; k++){
+    const x = ameWrap(k * 300 - camX * 0.3 + t * 12, W + 500) - 250;
+    gdGlow(G, x, k % 2 ? H - 30 : 30, 220, 'hz', 0.05 + 0.04 * beat);
+  }
+  // embers rising, pixels drifting
+  {
+    const gl = new Path2D();
+    for (let i = 0; i < 60; i++){
+      const par = 0.2 + 0.6 * hash1(i * 1.7), x = ameWrap(hash1(i * 3.1) * 2400 - camX * par + Math.sin(t * 0.7 + i) * 14, W + 40) - 20;
+      const y = ameWrap(hash1(i * 5.9) * H - t * (16 + 46 * hash1(i * 2.3)), H + 20) - 10, s = 2 + 4 * hash1(i * 7.3);
+      ctx.globalAlpha = (0.25 + 0.6 * Math.abs(Math.sin(t * (1 + 2 * hash1(i)) + i))) * (0.5 + 0.5 * lit);
+      ctx.fillStyle = i % 5 === 0 ? '#5af0e0' : injC(i % 2 ? P.c3 : P.c2, 1);
+      ctx.fillRect(x, y, s, s);
+      if (i % 6 === 0){ const k = Math.sin(t * (1.5 + hash1(i * 4.4)) + i * 3); if (k > 0.3) ameGlint(gl, x, y, (4 + 8 * hash1(i * 9.9)) * (k - 0.3)); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = injC(P.hot, 0.9); ctx.fill(gl);
+    novaG.fillStyle = injC(P.c3, 0.8); novaG.fill(gl);
+  }
+}
+
+/* ---------- front ---------- */
+function drawGdFront(cfg, segs, camX){
+  const t = game.time, G = gdState(cfg), { P, kick, beat, mb, bi, down, bolt } = G, lit = P.lit;
+  if (!novaG) novaBloomBegin();
+  const [top, bot] = monoEdges(segs, camX, 160);
+  const line = (p, pts) => pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1]));
+  const divs = dualDivPolys(segs, camX);
+  const edges = [[top, -1], [bot, 1]];
+  for (const d of divs) edges.push([d.top, 1], [d.bot, -1]);
+  const walls = new Path2D(), outer = new Path2D(), ep = new Path2D();
+  if (top.length > 1){ const a = new Path2D(); line(a, top); a.lineTo(top[top.length - 1][0], -40); a.lineTo(top[0][0], -40); a.closePath(); walls.addPath(a); outer.addPath(a); }
+  if (bot.length > 1){ const b = new Path2D(); line(b, bot); b.lineTo(bot[bot.length - 1][0], H + 40); b.lineTo(bot[0][0], H + 40); b.closePath(); walls.addPath(b); outer.addPath(b); }
+  for (const d of divs){ const dp = new Path2D(); traceDivPath(dp, d); walls.addPath(dp); }
+  for (const [pts] of edges) if (pts.length > 1) line(ep, pts);
+
+  // the walls: black, a faint circuit, a glow that leans in from the corridor
+  ctx.save(); ctx.clip(walls);
+  {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(0.5, injC(ameMix([0, 0, 0], P.c1, 0.3), 0.86)); g.addColorStop(1, 'rgba(0,0,0,.95)');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+    const pat = gdCircuit();
+    pat.setTransform(new DOMMatrix([1, 0, 0, 1, -ameWrap(camX, 192), 0]));
+    ctx.globalAlpha = 0.14 + 0.12 * lit + 0.12 * beat; ctx.fillStyle = pat; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalAlpha = 1;
+    if (settings.deco){
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = injC(P.hz, 0.04 + 0.03 * beat); ctx.lineWidth = 110; ctx.stroke(ep);
+      ctx.strokeStyle = injC(P.hz, 0.06 + 0.04 * beat); ctx.lineWidth = 50; ctx.stroke(ep);
+      const on = new Path2D(), cs = 96, i0 = Math.floor(camX / cs);
+      for (let i = i0; i < i0 + W / cs + 2; i++) for (let j = 0; j < 6; j++){
+        if (hash1(i * 5.3 + j * 11.9 + bi * 3.1) < 0.88) continue;
+        on.rect(i * cs - camX + 8, j * cs + 8, cs - 16, cs - 16);
+      }
+      ctx.strokeStyle = injC(P.c2, 0.15 + 0.5 * beat); ctx.lineWidth = 2; ctx.stroke(on);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  ctx.restore();
+
+  if (settings.deco){
+    ctx.save(); ctx.clip(outer);
+    gdMid(G, camX, true);
+    // black thorns very near, at the top and the bottom of the screen
+    for (const side of [-1, 1]){
+      const p = aetThorns(camX, 1.3, 22, side, 34, 26, 21 + side);
+      ctx.fillStyle = '#000'; ctx.fill(p);
+    }
+    ctx.restore();
+
+    ctx.save(); ctx.clip(walls);
+    // a second thin outline running inside every wall, and lamps that run along it
+    ctx.lineJoin = 'miter'; ctx.miterLimit = 4;
+    for (const [lw, col] of [[30, injC(P.c2, 0.55 + 0.25 * beat)], [26.5, 'rgba(0,0,0,.96)'], [14, injC(P.c1, 0.9)], [11, 'rgba(0,0,0,.96)']]){
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(ep);
+    }
+    {
+      const dim = new Path2D(), on = new Path2D(), ph = Math.floor(t * 12);
+      for (const [pts, side] of edges){
+        if (pts.length < 2) continue;
+        for (const [x, y, tx, ty, id] of aetAlong(pts, camX, 28)){
+          const nx = side < 0 ? ty : -ty, ny = side < 0 ? -tx : tx;
+          ameRing(((id - ph) % 8 + 8) % 8 === 0 ? on : dim, x + nx * 14.2, y + ny * 14.2, 2.4);
+        }
+      }
+      ctx.fillStyle = injC(P.c2, 0.7); ctx.fill(dim);
+      ctx.fillStyle = injC(P.hot, 1); ctx.fill(on);
+      novaG.fillStyle = injC(P.c3, 1); novaG.fill(on);
+    }
+    // outlined teeth on the spiked stretches
+    {
+      const sp = new Path2D(), spf = new Path2D(), step = 26, sh = (cfg.spikeH || 9) + 6 + 4 * beat;
+      for (const s of segs){
+        if (!s.spikes || s.slope) continue;
+        for (let gx = Math.ceil(s.x0 / step) * step; gx < s.x1 - step; gx += step){
+          const vx = gx - camX + step / 2;
+          if (vx < -30 || vx > W + 30) continue;
+          gdSpike(sp, spf, vx, s.top - sh, step - 3, sh - 1, 1);
+          gdSpike(sp, spf, vx, s.bottom + sh, step - 3, sh - 1, -1);
+        }
+      }
+      ctx.fillStyle = injC(P.c1, 0.9); ctx.fill(spf);
+      ctx.strokeStyle = injC(P.c3, 0.95); ctx.lineWidth = 1.4; ctx.stroke(sp);
+      novaG.fillStyle = injC(P.c2, 0.4 + 0.3 * beat); novaG.fill(spf);
+    }
+    ctx.restore();
+  }
+
+  // the corridor edges
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.lineWidth = 7; ctx.stroke(ep);
+  ctx.strokeStyle = injC(P.ink, 0.97); ctx.lineWidth = 2.6 + 1.5 * beat; ctx.stroke(ep);
+  ctx.strokeStyle = injC(P.hot, 0.6 + 0.4 * beat); ctx.lineWidth = 1; ctx.stroke(ep);
+  novaG.lineJoin = 'round'; novaG.strokeStyle = injC(P.ink, 0.3 + 0.3 * beat); novaG.lineWidth = 8; novaG.stroke(ep);
+
+  if (settings.deco){
+    // a lamp on both walls at every beat of the song; it flares as the wave passes
+    {
+      const ln = new Path2D(), dm = new Path2D(), hotP = new Path2D();
+      for (const [wx, k] of ameBeats(cfg)){
+        const x = wx - camX;
+        if (x < -30) continue;
+        if (x > W + 30) break;
+        const [ct, cb] = injCorr(wx), bar = ((k % 4) + 4) % 4 === 0, dx = x - PLAYER_X, f = dx <= 0 ? Math.max(0, 1 + dx / (G.v * 0.3)) : 0;
+        if (bar) ln.rect(x - 0.75, ct, 1.5, cb - ct);
+        const s = (bar ? 7 : 4.5) * (1 + f);
+        for (const y of [ct, cb]){
+          ameRhomb(f > 0.02 ? hotP : dm, x, y, s, s);
+          if (f > 0.02) gdGlow(G, x, y, 14 + 36 * f, 'c3', 0.9 * f);
+        }
+      }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = injC(P.c2, 0.16); ctx.fill(ln);
+      ctx.restore();
+      ctx.fillStyle = '#000'; ctx.fill(dm);
+      ctx.strokeStyle = injC(P.c3, 0.95); ctx.lineWidth = 1.6; ctx.stroke(dm);
+      ctx.fillStyle = injC(P.hot, 1); ctx.fill(hotP);
+      novaG.fillStyle = injC(P.c3, 1); novaG.fill(hotP);
+    }
+    // corners: a small lamp; it throws sparks when the wave turns on it
+    {
+      const lamps = new Path2D(), sparks = new Path2D();
+      for (const [pts] of edges){
+        for (let i = 1; i < pts.length - 1; i++){
+          const [x, y] = pts[i];
+          if (x < -30 || x > W + 30) continue;
+          const ax = x - pts[i - 1][0], ay = y - pts[i - 1][1], bx = pts[i + 1][0] - x, by = pts[i + 1][1] - y;
+          if (Math.abs(ax * by - ay * bx) < 0.02 * (Math.hypot(ax, ay) * Math.hypot(bx, by) + 1)) continue;
+          const age = (PLAYER_X - x) / G.v, f = age >= 0 && age < 0.3 ? 1 - age / 0.3 : 0;
+          ameRing(lamps, x, y, 3.2 + 3 * f + beat);
+          if (f > 0){
+            for (let k = 0; k < 6; k++){
+              const an = k * 1.047 + i * 0.7, d0 = 8 + 34 * (1 - f), d1 = d0 + 16 * f;
+              sparks.moveTo(x + Math.cos(an) * d0, y + Math.sin(an) * d0); sparks.lineTo(x + Math.cos(an) * d1, y + Math.sin(an) * d1);
+            }
+            gdGlow(G, x, y, 16 + 40 * f, 'hot', 0.9 * f);
+          }
+        }
+      }
+      ctx.fillStyle = injC(P.hot, 1); ctx.fill(lamps);
+      ctx.strokeStyle = injC(P.c3, 0.95); ctx.lineWidth = 2; ctx.stroke(sparks);
+      novaG.fillStyle = injC(P.c3, 0.8); novaG.fill(lamps); novaG.strokeStyle = injC(P.c3, 1); novaG.lineWidth = 4; novaG.stroke(sparks);
+    }
+    // a gate where the music changes: two burning gears and a column of light
+    for (const wx of (game.level.secX || [])){
+      const x = wx - camX;
+      if (x < -140 || x > W + 140) continue;
+      const [ct, cb] = injCorr(wx);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(x - 30, 0, x + 30, 0);
+      g.addColorStop(0, injC(P.c3, 0)); g.addColorStop(0.5, injC(P.c3, 0.22 + 0.2 * beat)); g.addColorStop(1, injC(P.c3, 0));
+      ctx.fillStyle = g; ctx.fillRect(x - 30, -10, 60, H + 20);
+      ctx.restore();
+      gdGearDraw(G, x, ct - 34, 28, 9, t * 2, 1);
+      gdGearDraw(G, x, cb + 34, 28, 9, -t * 2, 1);
+    }
+    // glints running along the edges
+    {
+      const g = new Path2D(), ph = Math.floor(t * 28);
+      for (const [pts] of edges){
+        if (pts.length < 2) continue;
+        for (const [x, y, , , id] of aetAlong(pts, camX, 11)){
+          const m = ((id - ph) % 48 + 48) % 48;
+          if (m < 5) ameGlint(g, x, y, 9 - m * 1.7);
+        }
+      }
+      ctx.fillStyle = injC(P.hot, 0.95); ctx.fill(g);
+      novaG.fillStyle = injC(P.ink, 0.9); novaG.fill(g);
+    }
+    // the wave: embers falling off it and a ring on every beat
+    if (!game.dead){
+      const px = PLAYER_X, py = game.py;
+      for (let k = 0; k < 7; k++){
+        const ph = (t * 2.2 + k / 7) % 1, x = px - 10 - ph * 70, y = py + Math.sin(k * 2.4 + t * 3) * 10 * ph + (hash1(k * 3.3) - 0.5) * 16, s = 4 * (1 - ph) + 1;
+        ctx.globalAlpha = 1 - ph; ctx.fillStyle = injC(k % 2 ? P.c3 : P.hot, 1);
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+      ctx.globalAlpha = 1;
+      if (beat > 0.05){
+        ctx.strokeStyle = injC(P.c3, 0.6 * beat); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 14 + 30 * (1 - beat), 0, 6.2832); ctx.stroke();
+      }
+    }
+    // lightning in front on the loud hits: thin, from the top of the screen into the walls
+    if (bolt > 0){
+      const p = new Path2D();
+      gdBolt(p, W * (0.1 + 0.8 * hash1(mb.idx * 4.9 + 2)), -10, H * 0.42, mb.idx + 31);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'miter';
+      ctx.strokeStyle = injC(P.hot, 0.5 * bolt); ctx.lineWidth = 1.6; ctx.stroke(p);
+      ctx.restore();
+      novaG.strokeStyle = injC(P.c3, 0.7 * bolt); novaG.lineWidth = 6; novaG.stroke(p);
+    }
+  }
+
+  novaBloomEnd(0.26 + 0.1 * lit + 0.2 * beat + 0.2 * kick);
+  novaG = null;
+
+  // a new part: a flash, shock rings and a burst of golden pixels from the wave
+  if (G.which >= 1){
+    const sn = G.since, big = G.which === 4 || G.which === 7;
+    if (settings.flashes && sn < 0.6){
+      const f = 1 - sn / 0.6;
+      ctx.fillStyle = injC(P.hz, (big ? 0.5 : 0.26) * f * f); ctx.fillRect(-20, -20, W + 40, H + 40);
+      if (big){ ctx.fillStyle = injC(P.hot, 0.65 * Math.max(0, 1 - sn / 0.14)); ctx.fillRect(-20, -20, W + 40, H + 40); }
+    }
+    if (sn < 0.9 && settings.deco){
+      const f = sn / 0.9, rings = new Path2D();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const k of [0, 0.2, 0.4]){
+        const ff = f - k; if (ff <= 0) continue;
+        ameRing(rings, PLAYER_X, game.py, 30 + (big ? 700 : 460) * ff);
+      }
+      ctx.strokeStyle = injC(P.c3, 0.8 * (1 - f)); ctx.lineWidth = 3 + 3 * (1 - f); ctx.stroke(rings);
+      const n = big ? 28 : 15;
+      ctx.fillStyle = injC(P.c3, 0.95 * (1 - f));
+      for (let j = 0; j < n; j++){
+        const an = j * 6.2832 / n + G.which, r = 40 + (big ? 560 : 380) * f * (0.5 + 0.5 * hash1(j * 3.1 + G.which)), s = (5 + 9 * hash1(j * 5.7)) * (1 - f);
+        ctx.fillRect(PLAYER_X + Math.cos(an) * r - s / 2, game.py + Math.sin(an) * r - s / 2, s, s);
+      }
+      ctx.restore();
+    }
+  }
+
+  // the title
+  {
+    const ts = game.worldX / cfg.speed;
+    if (ts < 3.2 && settings.deco){
+      const a = Math.min(1, ts / 0.5) * Math.min(1, (3.2 - ts) / 0.8), y = H * 0.25, txt = 'T H E   G O L D E N';
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = '700 54px Georgia,"Times New Roman",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 10; ctx.strokeStyle = '#000'; ctx.strokeText(txt, W / 2, y);
+      const g = ctx.createLinearGradient(0, y - 30, 0, y + 30);
+      g.addColorStop(0, '#fffbd0'); g.addColorStop(0.45, '#ffd84a'); g.addColorStop(0.55, '#c88a10'); g.addColorStop(1, '#ffe98a');
+      ctx.shadowColor = 'rgba(255,210,60,.9)'; ctx.shadowBlur = 22 + 18 * beat;
+      ctx.fillStyle = g; ctx.fillText(txt, W / 2, y);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,225,90,.8)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(W / 2 - 260, y + 44); ctx.lineTo(W / 2 - 22, y + 44); ctx.moveTo(W / 2 + 22, y + 44); ctx.lineTo(W / 2 + 260, y + 44); ctx.stroke();
+      const d = new Path2D(); ameRhomb(d, W / 2, y + 44, 9, 9); ameRhomb(d, W / 2 - 270, y + 44, 5, 5); ameRhomb(d, W / 2 + 270, y + 44, 5, 5);
+      ctx.fillStyle = '#ffe14d'; ctx.fill(d);
+      ctx.restore();
+    }
+  }
+
+  // the end: a wall of golden light and a great gear turning in it
+  {
+    const ex = game.level.length - camX;
+    if (ex < W + 280 && settings.deco){
+      const near = Math.max(0, Math.min(1, 1 - (ex - PLAYER_X) / 600));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(ex - 280, 0, ex + 10, 0);
+      g.addColorStop(0, 'rgba(255,215,70,0)'); g.addColorStop(1, 'rgba(255,240,170,.95)');
+      ctx.fillStyle = g; ctx.fillRect(ex - 280, -10, 1400, H + 20);
+      const st = new Path2D();
+      gbGear(st, ex, H / 2, 200 + 16 * beat, 16, t * 0.5); gbGear(st, ex, H / 2, 126, 11, -t * 0.8); ameRing(st, ex, H / 2, 72 + 8 * beat);
+      ctx.strokeStyle = 'rgba(255,235,140,' + (0.5 + 0.4 * near).toFixed(3) + ')'; ctx.lineWidth = 3; ctx.stroke(st);
+      ctx.fillStyle = 'rgba(255,235,150,' + (0.5 * near * near).toFixed(3) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40);
+      ctx.restore();
+    }
+  }
+
+  // the dark closes in from the edges; it lets go a little on every beat
+  {
+    const g = ctx.createRadialGradient(W * 0.48, H * 0.5, H * 0.28, W * 0.48, H * 0.5, W * 0.7);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,' + (0.72 + 0.14 * (1 - lit) - 0.14 * beat).toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+    if (down > 0.03 && settings.flashes && settings.deco){
+      ctx.strokeStyle = injC(P.c3, 0.4 * down); ctx.lineWidth = 5 + 9 * down; ctx.strokeRect(0, 0, W, H);
+    }
+  }
+}
+
+/* ============================================================
    TIDAL WAVE deco: five parts that follow the song, each one fading into
    the next while a giant wave sweeps across the screen:
    0 sunny beach (intro) · 1 tropical ocean (the drop) · 2 under the water ·
@@ -14415,6 +15040,7 @@ function drawEffects(cfg, camX, pulseK){
     case 'amethyst': { drawAmeBack(cfg, camX); break; }
     case 'bullet': { drawGbBack(cfg, camX); break; }
     case 'poo': { drawPoBack(cfg, camX); break; }
+    case 'gold': { drawGdBack(cfg, camX); break; }
 
     case 'space': { // Orbit — starfield, planets, drifting orbs
       for (let i = 0; i < 50; i++){
@@ -16633,10 +17259,10 @@ function drawDualDividers(segs, camX, cfg, blockCol, blockDarkCol, edgeGlow, pul
    Skeletal): light in the background, depth in the walls, neon glow on the
    corridor edges, glints running along them, twinkling corners, dust, vignette.
    ============================================================ */
-const POLISH_OWN = { monolith:1, shardlight:1, riot:1, vault:1, nova:1, defeated:1, paradise:1, injury:1, aeternus:1, amethyst:1, bullet:1, poo:1 };
+const POLISH_OWN = { monolith:1, shardlight:1, riot:1, vault:1, nova:1, defeated:1, paradise:1, injury:1, aeternus:1, amethyst:1, bullet:1, poo:1, gold:1 };
 const polWrap = (v, sp) => ((v % sp) + sp) % sp;
 function drawClassicBack(cfg, camX){
-  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || !settings.deco) return;
+  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold' || !settings.deco) return;
   // the levels with their own deco get a lighter touch
   const own = !!POLISH_OWN[cfg.effect], ka = own ? 0.6 : 1;
   const t = game.time, col = own && LEVEL_PALS[cfg.effect] ? levelPal()[levelSec(game.worldX)].edge : cfg.edge;
@@ -16656,7 +17282,7 @@ function drawClassicBack(cfg, camX){
   ctx.restore();
 }
 function drawClassicPolish(cfg, segs, camX, edgeCol){
-  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo') return;
+  if (cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold') return;
   const own = !!POLISH_OWN[cfg.effect];
   if (own && !settings.deco) return;
   const t = game.time, deco = settings.deco, open = !!game.level.blocks;
@@ -17035,6 +17661,7 @@ function render(){
         // Abyssal Maw keeps everything blue (white-hot blue spikes), Amethyst pink crystal
         const hzc = cfg.effect === 'injury' ? ['rgba(0,10,60,.95)', '#9cc4ff', '#3a6bff', '#ffffff']
                   : cfg.effect === 'amethyst' ? ['rgba(56,0,90,.95)', '#ffb8ff', '#d650ff', '#ffffff']
+                  : cfg.effect === 'gold' ? ['rgba(0,0,0,.95)', '#ffe13c', '#c8eb28', '#fffbd0']
                   : ['rgba(110,0,0,.95)', '#ff3030', '#ff2020', '#ffd0d0'];
         hg.addColorStop(0, hzc[0]); hg.addColorStop(1, hzc[1]);
         ctx.fillStyle = hg;
@@ -17095,6 +17722,8 @@ function render(){
   if (cfg.effect === 'bullet') drawGbFront(cfg, segs, camX);
   // poocubed: castle walls with candy stripes and chasing lights, toys, beat stars, corner flowers, title, the rainbow end
   if (cfg.effect === 'poo') drawPoFront(cfg, segs, camX);
+  // The Golden: black walls with a faint circuit, a second outline, gears, chains, beat lamps, lightning, title, the golden end
+  if (cfg.effect === 'gold') drawGdFront(cfg, segs, camX);
   // every other level: the shared polish (edge glow, wall depth, glints, dust, vignette)
   drawClassicPolish(cfg, segs, camX, edgeGlow);
 
@@ -17213,7 +17842,7 @@ function render(){
     ctx.globalAlpha = 0.16; ctx.lineWidth = tw + 26; ctx.stroke(path);
     ctx.restore();
     // dark rim on the bright / busy levels keeps the trail readable
-    if ((cfg.effect === 'monolith' && levelSec(game.worldX) === 4) || cfg.effect === 'shardlight' || cfg.effect === 'riot' || cfg.effect === 'vault' || cfg.effect === 'nova' || cfg.effect === 'defeated' || cfg.effect === 'paradise' || cfg.effect === 'injury' || cfg.effect === 'aeternus' || cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo'){
+    if ((cfg.effect === 'monolith' && levelSec(game.worldX) === 4) || cfg.effect === 'shardlight' || cfg.effect === 'riot' || cfg.effect === 'vault' || cfg.effect === 'nova' || cfg.effect === 'defeated' || cfg.effect === 'paradise' || cfg.effect === 'injury' || cfg.effect === 'aeternus' || cfg.effect === 'amethyst' || cfg.effect === 'bullet' || cfg.effect === 'poo' || cfg.effect === 'gold'){
       ctx.globalAlpha = 0.45;
       ctx.strokeStyle = '#000'; ctx.lineWidth = tw + 5;
       ctx.stroke(path);
@@ -17336,7 +17965,7 @@ function render(){
   }
 
   // sectioned levels: white flash when crossing into a new section
-  if (LEVEL_PALS[cfg.effect] && cfg.effect !== 'paradise' && cfg.effect !== 'injury' && cfg.effect !== 'aeternus' && cfg.effect !== 'amethyst' && cfg.effect !== 'bullet' && cfg.effect !== 'poo' && !game.dead && settings.flashes){
+  if (LEVEL_PALS[cfg.effect] && cfg.effect !== 'paradise' && cfg.effect !== 'injury' && cfg.effect !== 'aeternus' && cfg.effect !== 'amethyst' && cfg.effect !== 'bullet' && cfg.effect !== 'poo' && cfg.effect !== 'gold' && !game.dead && settings.flashes){
     for (const sx of levelSecStarts()){
       const d = game.worldX - sx;
       if (d >= 0 && d < 240){
