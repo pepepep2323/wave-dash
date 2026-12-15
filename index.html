@@ -5248,13 +5248,16 @@ function update(dt){
       const hiB = Math.min(segBot(sf, xf), segBot(sb, xb));
       target = Math.max(loT + 10, Math.min(hiB - 10, obsTarget));
     }
-    game.holding = game.flipped ? game.py < target : game.py > target;
+    // (in a dual the upper wave is steered the other way round, see below)
+    game.holding = (!!game.flipped !== !!game.dual) ? game.py < target : game.py > target;
   }
 
   const v = cfg.speed * (game.speedMult || 1);
   const vy = game.mini ? 2 * v : v;          // mini wave climbs twice as steep
   game.worldX += v * dt;
-  const goUp = game.holding !== !!game.flipped;   // upside down: holding goes down
+  // upside down: holding goes down. In a dual the lower wave is the one that flies the normal
+  // way (hold = up); the upper wave, which carries the physics, is its mirror image.
+  const goUp = game.holding !== (!!game.flipped !== !!game.dual);
   game.py += (goUp ? -vy : vy) * dt;
   game.songT += dt;
 
@@ -5288,7 +5291,7 @@ function update(dt){
 
   // GD wave snaps instantly between its two orientations (45°, or ~63° when mini)
   const ang = game.mini ? Math.atan(2) : Math.PI / 4;
-  game.angle = (game.holding !== !!game.flipped) ? -ang : ang;
+  game.angle = (game.holding !== (!!game.flipped !== !!game.dual)) ? -ang : ang;
 
   // advance segment pointer
   const segs = game.level.segs;
@@ -13808,6 +13811,226 @@ function gdMid(G, camX, wallMode){
   }
 }
 
+/* ---------- The Golden: more deco ---------- */
+// the deepest layer: a lattice that lights on the beat, sunbursts, a great ring, searchlights, circuit traces
+function gdFar(G, camX){
+  const t = game.time, { P, beat, kick, bi, half } = G, lit = P.lit, click = (bi + 1 - beat) * 0.2244;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  // lattice of diamonds
+  {
+    const hw = 54, hh = 30, sh = camX * 0.05, i0 = Math.floor(sh / hw) - 1, lines = new Path2D(), on = new Path2D();
+    for (let i = i0; i < i0 + W / hw + 3; i++) for (let j = (i & 1) ? 1 : 0; j < H / hh + 1; j += 2){
+      if (hash1(i * 12.9 + j * 78.2 + bi * 3.7) < 0.9) continue;
+      ameRhomb(on, i * hw - sh, j * hh, hw, hh);
+    }
+    const o = -ameWrap(sh, hw * 2) + hw;
+    for (let m = -10; m < 20; m++){ const xi = o + m * hw * 2; lines.moveTo(xi, 0); lines.lineTo(xi + 972, H); lines.moveTo(xi, 0); lines.lineTo(xi - 972, H); }
+    ctx.strokeStyle = injC(P.c2, 0.03 + 0.02 * lit + 0.03 * beat); ctx.lineWidth = 1; ctx.stroke(lines);
+    ctx.fillStyle = injC(P.c2, 0.03 + 0.1 * beat); ctx.fill(on);
+  }
+  // sunbursts: discs of rays that jump round on the beat
+  vaultRow(camX, 0.08, 760, (id, x) => {
+    const cx = x + 380 + (hash1(id * 3.1) - 0.5) * 240, cy = H * (0.25 + 0.5 * hash1(id * 5.7)), R = 150 + 90 * hash1(id * 2.3);
+    if (cx < -R - 20 || cx > W + R + 20) return;
+    const p = new Path2D(), rot = (id % 2 ? 1 : -1) * (t * 0.1 + click);
+    for (let k = 0; k < 12; k++){ const a0 = rot + k * 0.5236; p.moveTo(cx, cy); p.arc(cx, cy, R * (k % 2 ? 1 : 0.78), a0, a0 + 0.2); p.closePath(); }
+    ctx.fillStyle = injC(P.c2, 0.05 + 0.03 * lit + 0.06 * beat); ctx.fill(p);
+    const r = new Path2D(); ameRing(r, cx, cy, R * 1.08); ameRing(r, cx, cy, R * 0.3);
+    ctx.strokeStyle = injC(P.c2, 0.1 + 0.1 * beat); ctx.lineWidth = 2; ctx.stroke(r);
+  });
+  // searchlights sweeping from below, one swing a bar
+  for (let k = 0; k < 3; k++){
+    const bx = W * (0.2 + 0.3 * k) + 40 * Math.sin(t * 0.3 + k), an = -Math.PI / 2 + Math.sin(t * 0.9 + k * 2.1) * 0.6, L = H * 1.3, hw = 0.07;
+    const g = ctx.createLinearGradient(bx, H + 20, bx + Math.cos(an) * L, H + 20 + Math.sin(an) * L);
+    g.addColorStop(0, injC(P.c3, 0.1 + 0.05 * lit + 0.1 * kick)); g.addColorStop(1, injC(P.c2, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(bx, H + 20); ctx.lineTo(bx + Math.cos(an - hw) * L, H + 20 + Math.sin(an - hw) * L); ctx.lineTo(bx + Math.cos(an + hw) * L, H + 20 + Math.sin(an + hw) * L); ctx.fill();
+  }
+  ctx.restore();
+  // a great toothed ring turning slowly round the middle of the screen
+  {
+    const p = new Path2D(), cx = W * 0.55 - ameWrap(camX * 0.03, 400) + 200, cy = H / 2;
+    gbGear(p, cx, cy, 330 + 6 * beat, 40, t * 0.05 + click * 0.2); ameRing(p, cx, cy, 250);
+    ctx.setLineDash([14, 10]); ctx.lineDashOffset = -t * 20;
+    const d = new Path2D(); ameRing(d, cx, cy, 290);
+    ctx.strokeStyle = injC(P.c2, 0.16 + 0.1 * beat); ctx.lineWidth = 2; ctx.stroke(d);
+    ctx.setLineDash([]);
+    ctx.strokeStyle = injC(P.c1, 0.6 + 0.3 * beat); ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(p);
+  }
+  // circuit traces with a pulse running along each
+  {
+    const p = new Path2D(), nodes = new Path2D(), pul = new Path2D();
+    vaultRow(camX, 0.22, 200, (id, x) => {
+      const h = q => hash1(id * 3.9 + q);
+      const y0 = 30 + (H - 60) * h(1), a = 50 + 70 * h(2), b = (h(3) - 0.5) * 220, c = 60 + 90 * h(4), L = a + Math.abs(b) + c;
+      p.moveTo(x, y0); p.lineTo(x + a, y0); p.lineTo(x + a, y0 + b); p.lineTo(x + a + c, y0 + b);
+      ameRing(nodes, x, y0, 3); ameRing(nodes, x + a + c, y0 + b, 3);
+      const d = (t * (110 + 150 * h(5)) + h(6) * L) % L;
+      const px = d < a ? x + d : d < a + Math.abs(b) ? x + a : x + a + (d - a - Math.abs(b));
+      const py = d < a ? y0 : d < a + Math.abs(b) ? y0 + Math.sign(b) * (d - a) : y0 + b;
+      ameRing(pul, px, py, 3.4);
+    });
+    ctx.strokeStyle = injC(P.c2, 0.16 + 0.06 * lit); ctx.lineWidth = 1.4; ctx.stroke(p);
+    ctx.fillStyle = injC(P.c2, 0.5); ctx.fill(nodes);
+    ctx.fillStyle = injC(P.hot, 0.95); ctx.fill(pul);
+    novaG.fillStyle = injC(P.c3, 0.9); novaG.fill(pul);
+  }
+}
+
+// near the corridor: rows of outlined spikes that jump with the music, golden rain, lanterns
+function gdNear(G, camX){
+  const t = game.time, { P, beat, bi, half } = G, lit = P.lit;
+  // spikes from the floor and the ceiling; every one has its own beat to jump on
+  {
+    const sp = new Path2D(), spf = new Path2D();
+    vaultRow(camX, 0.55, 46, (id, x) => {
+      const h = hash1(id * 4.7), j = hash1(id * 9.3 + bi * 1.9), hgt = 26 + 50 * h + 60 * beat * j * j;
+      gdSpike(sp, spf, x + 23, H + 4, 40, hgt, -1);
+      gdSpike(sp, spf, x + 23, -4, 40, hgt * 0.7, 1);
+    });
+    ctx.fillStyle = 'rgba(0,0,0,.88)'; ctx.fill(spf);
+    ctx.lineJoin = 'miter';
+    ctx.strokeStyle = injC(P.c2, 0.5 + 0.35 * beat); ctx.lineWidth = 1.4; ctx.stroke(sp);
+    novaG.strokeStyle = injC(P.c2, 0.15 + 0.3 * beat); novaG.lineWidth = 3; novaG.stroke(sp);
+  }
+  // golden rain: thin streaks falling
+  {
+    const p = new Path2D();
+    for (let i = 0; i < 46; i++){
+      const sp2 = 300 + 380 * hash1(i * 3.3), x = ameWrap(hash1(i * 5.1) * 1800 - camX * (0.5 + 0.3 * hash1(i * 1.9)), W + 40) - 20;
+      const y = ameWrap(hash1(i * 7.7) * H + t * sp2, H + 60) - 30, L = 10 + sp2 * 0.05;
+      p.moveTo(x, y); p.lineTo(x - L * 0.18, y - L);
+    }
+    ctx.strokeStyle = injC(P.c3, 0.3 + 0.2 * lit); ctx.lineWidth = 1.2; ctx.stroke(p);
+  }
+  // lanterns on short chains: a diamond cage with a flame that beats
+  {
+    const ch = new Path2D(), cage = new Path2D();
+    vaultRow(camX, 0.66, 380, (id, x) => {
+      const h = q => hash1(id * 8.41 + q);
+      if (h(1) < 0.3) return;
+      const x0 = x + 190 + (h(2) - 0.5) * 220, len = 50 + 120 * h(3), sw = Math.sin(t * (1.2 + 0.4 * h(4)) + id * 1.7) * 0.14;
+      const ex = x0 + Math.sin(sw) * len, ey = Math.cos(sw) * len - 8, s = 13 + 6 * h(5);
+      gdChain(ch, x0, -8, ex, ey);
+      ameRhomb(cage, ex, ey + s * 1.5, s, s * 1.5); cage.moveTo(ex - s, ey + s * 1.5); cage.lineTo(ex + s, ey + s * 1.5);
+      gdGlow(G, ex, ey + s * 1.5, s * 3.4, 'c3', 0.3 + 0.35 * ((id & 1) ? beat : half));
+      ctx.fillStyle = injC(P.hot, 0.9);
+      ctx.beginPath(); ctx.arc(ex, ey + s * 1.5, s * (0.3 + 0.15 * beat), 0, 6.2832); ctx.fill();
+    });
+    ctx.strokeStyle = 'rgba(0,0,0,.95)'; ctx.lineWidth = 6; ctx.stroke(ch);
+    ctx.strokeStyle = injC(P.c1, 1); ctx.lineWidth = 1.5; ctx.stroke(ch);
+    ctx.lineJoin = 'miter'; ctx.strokeStyle = 'rgba(0,0,0,.95)'; ctx.lineWidth = 5; ctx.stroke(cage);
+    ctx.strokeStyle = injC(P.c2, 0.95); ctx.lineWidth = 1.6; ctx.stroke(cage);
+  }
+}
+
+// inside the walls: a grid of small lamps with a wave of light on the beat, chains very near
+function gdWallExtra(G, camX){
+  const t = game.time, { P, beat, bi } = G;
+  {
+    const dim = new Path2D(), on = new Path2D(), cs = 48, i0 = Math.floor(camX / cs) - 1;
+    for (let i = i0; i < i0 + W / cs + 3; i++) for (let j = 0; j < H / cs + 1; j++){
+      if (hash1(i * 9.17 + j * 31.3) > 0.4) continue;
+      const x = i * cs - camX + cs * hash1(i * 3.3 + j * 5.1), y = j * cs + cs * hash1(i * 6.1 + j * 2.7) - 10;
+      ameRing(((i - j * 2 - bi) % 6 + 6) % 6 === 0 ? on : dim, x, y, 1.8 + 1.4 * hash1(i + j * 7.7));
+    }
+    ctx.fillStyle = injC(P.c2, 0.4); ctx.fill(dim);
+    ctx.fillStyle = injC(P.hot, 0.5 + 0.5 * beat); ctx.fill(on);
+    if (novaG){ novaG.fillStyle = injC(P.c3, 0.4 + 0.6 * beat); novaG.fill(on); }
+  }
+  {
+    const ch = new Path2D();
+    vaultRow(camX, 1.3, 340, (id, x) => {
+      if (hash1(id * 5.3) < 0.4) return;
+      const x0 = x + 170, len = 40 + 70 * hash1(id * 2.9), sw = Math.sin(t * 1.4 + id) * 0.12;
+      gdChain(ch, x0, -8, x0 + Math.sin(sw) * len, Math.cos(sw) * len - 8);
+    });
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 7; ctx.stroke(ch);
+    ctx.strokeStyle = injC(P.c1, 0.8); ctx.lineWidth = 1.4; ctx.stroke(ch);
+  }
+}
+
+// on top: arrows marching along the walls, electric arcs on the hits, drips of light, speed streaks, the wave's own sparks
+function gdFrontExtra(G, camX, cfg, edges){
+  const t = game.time, { P, beat, kick, mb, bolt } = G;
+  // small arrows inside the walls, marching forward
+  {
+    const dim = new Path2D(), on = new Path2D(), ph = Math.floor(t * 10);
+    for (const [pts, side] of edges){
+      if (pts.length < 2) continue;
+      for (const [x, y, tx, ty, id] of aetAlong(pts, camX, 40)){
+        const nx = side < 0 ? ty : -ty, ny = side < 0 ? -tx : tx, cx = x + nx * 26, cy = y + ny * 26, s = 5.5;
+        const p = ((id - ph) % 6 + 6) % 6 === 0 ? on : dim;
+        p.moveTo(cx + tx * s, cy + ty * s); p.lineTo(cx - tx * s + nx * s * 0.8, cy - ty * s + ny * s * 0.8); p.lineTo(cx - tx * s - nx * s * 0.8, cy - ty * s - ny * s * 0.8); p.closePath();
+      }
+    }
+    ctx.fillStyle = injC(P.c1, 0.95); ctx.fill(dim);
+    ctx.fillStyle = injC(P.c3, 1); ctx.fill(on);
+    novaG.fillStyle = injC(P.c3, 0.8); novaG.fill(on);
+  }
+  // electric arcs crawling along the walls on every strong hit
+  if (bolt > 0){
+    const p = new Path2D();
+    let n = 0;
+    for (const [pts] of edges){
+      if (pts.length < 2) continue;
+      const al = aetAlong(pts, camX, 22);
+      for (let k = 0; k < al.length - 4; k++){
+        if (hash1(al[k][4] * 3.3 + mb.idx * 7.1 + n) > 0.07) continue;
+        p.moveTo(al[k][0], al[k][1]);
+        for (let j = 1; j <= 4; j++){ const q = al[k + j], o = (hash1(q[4] * 5.7 + mb.idx + j) - 0.5) * 26; p.lineTo(q[0] - q[3] * o, q[1] + q[2] * o); }
+      }
+      n++;
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'miter';
+    ctx.strokeStyle = injC(P.hot, 0.9 * bolt); ctx.lineWidth = 1.6; ctx.stroke(p);
+    ctx.restore();
+    novaG.strokeStyle = injC(P.c3, 0.8 * bolt); novaG.lineWidth = 5; novaG.stroke(p);
+  }
+  // drips of light leaving the walls
+  ctx.fillStyle = injC(P.c3, 1);
+  for (const [pts, side] of edges){
+    if (pts.length < 2) continue;
+    for (const [x, y, , , id] of aetAlong(pts, camX, 58)){
+      const h = hash1(id * 6.3 + side), ph = (t * (0.8 + 0.7 * h) + h * 7) % 1;
+      ctx.globalAlpha = (1 - ph) * 0.85;
+      ctx.fillRect(x - 1, y - side * (3 + ph * 30) - 2, 2, 4);
+    }
+  }
+  ctx.globalAlpha = 1;
+  // speed streaks in the drop and the last run
+  const wk = G.w[4] + G.w[7] + G.w[8];
+  if (wk > 0.05){
+    const p = new Path2D();
+    for (let i = 0; i < 22; i++){
+      const h = hash1(i * 4.1), span = W + 600, u = hash1(i * 6.7) * 2000 + t * (1500 + 1100 * h), x = W + 300 - (u % span), y = H * hash1(i * 9.3 + Math.floor(u / span));
+      p.moveTo(x, y); p.lineTo(x + 90 + 190 * h, y);
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = injC(P.c3, 0.22 * wk); ctx.lineWidth = 1.5; ctx.stroke(p);
+    ctx.restore();
+  }
+  // golden glints all over the screen on the strong hits
+  if (mb.ages.length && mb.ages[0] < 0.34){
+    const f = 1 - mb.ages[0] / 0.34, g = new Path2D(), k = mb.idx;
+    for (let j = 0; j < 9; j++) ameGlint(g, W * hash1(k * 1.3 + j * 3.7), H * hash1(k * 2.9 + j * 5.3), (6 + 18 * hash1(k + j * 7.1)) * f);
+    ctx.fillStyle = injC(P.hot, 0.8 * f); ctx.fill(g);
+    novaG.fillStyle = injC(P.c3, 0.7 * f); novaG.fill(g);
+  }
+  // little arcs jumping off the wave on the beat
+  if (!game.dead && beat > 0.25){
+    const p = new Path2D(), px = PLAYER_X, py = game.py;
+    for (let k = 0; k < 4; k++){
+      const an = k * 1.5708 + G.bi * 0.9, r0 = 14, r1 = 34 + 10 * hash1(G.bi + k);
+      p.moveTo(px + Math.cos(an) * r0, py + Math.sin(an) * r0);
+      p.lineTo(px + Math.cos(an + 0.3) * (r0 + r1) / 2, py + Math.sin(an + 0.3) * (r0 + r1) / 2);
+      p.lineTo(px + Math.cos(an - 0.1) * r1, py + Math.sin(an - 0.1) * r1);
+    }
+    ctx.strokeStyle = injC(P.hot, beat); ctx.lineWidth = 1.5; ctx.lineJoin = 'miter'; ctx.stroke(p);
+    novaG.strokeStyle = injC(P.c3, beat); novaG.lineWidth = 4; novaG.stroke(p);
+  }
+}
+
 /* ---------- back ---------- */
 function drawGdBack(cfg, camX){
   const t = game.time, G = gdState(cfg), { P, beat, kick, bi, half, bolt, mb } = G, lit = P.lit;
@@ -13846,6 +14069,8 @@ function drawGdBack(cfg, camX){
   }
   ctx.restore();
 
+  gdFar(G, camX);
+
   // giant gears far away, turning one tooth on every beat
   vaultRow(camX, 0.12, 620, (id, x) => {
     const h = q => hash1(id * 5.9 + q);
@@ -13879,6 +14104,8 @@ function drawGdBack(cfg, camX){
   }
 
   gdMid(G, camX, false);
+
+  gdNear(G, camX);
 
   // lamps on wires: a string of lights blinking in turn with the beat
   {
@@ -13961,6 +14188,7 @@ function drawGdFront(cfg, segs, camX){
 
   if (settings.deco){
     ctx.save(); ctx.clip(outer);
+    gdWallExtra(G, camX);
     gdMid(G, camX, true);
     // black thorns very near, at the top and the bottom of the screen
     for (const side of [-1, 1]){
@@ -14075,6 +14303,7 @@ function drawGdFront(cfg, segs, camX){
       gdGearDraw(G, x, ct - 34, 28, 9, t * 2, 1);
       gdGearDraw(G, x, cb + 34, 28, 9, -t * 2, 1);
     }
+    gdFrontExtra(G, camX, cfg, edges);
     // glints running along the edges
     {
       const g = new Path2D(), ph = Math.floor(t * 28);
@@ -17886,7 +18115,7 @@ function render(){
     ctx.translate(PLAYER_X, game.py);
     ctx.rotate(game.angle);
     const pop = (1 + 0.13 * beatK) * (game.mini ? 0.6 : 1);
-    ctx.scale(pop, game.flipped ? -pop : pop);     // upside down: the icon flips too
+    ctx.scale(pop, (!!game.flipped !== !!game.dual) ? -pop : pop);     // upside down: the icon flips too
     SKINS[custom.skin].draw(ctx, resolveColor(custom.color));
     ctx.restore();
     // dual: the mirrored second wave (mirror image of the first)
@@ -17900,7 +18129,7 @@ function render(){
       ctx.save();
       ctx.translate(PLAYER_X, y2);
       ctx.rotate(-game.angle);
-      ctx.scale(pop, game.flipped ? pop : -pop);
+      ctx.scale(pop, (!!game.flipped !== !!game.dual) ? pop : -pop);
       SKINS[custom.skin].draw(ctx, resolveColor(custom.color));
       ctx.restore();
     }
