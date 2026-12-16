@@ -7,7 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-user-select:none; }
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-user-select:none;
+      -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+  input, textarea, select { user-select:text; -webkit-user-select:text; }
+  img, svg, canvas { -webkit-user-drag:none; user-drag:none; }
+  html { touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  #canvasBox { touch-action:none; }
+  /* the buttons over the game get their own layer, so the picture under them cannot make them flicker */
+  #canvasBox > *:not(canvas) { transform:translateZ(0); backface-visibility:hidden; }
   html,body { width:100%; height:100%; overflow:hidden; background:#04070f; font-family:'Arial Black','Arial Bold',Arial,sans-serif; }
 
   #app { position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
@@ -2259,7 +2266,7 @@ const CZ_TXT = {
   'Song preview':'Ukázka písničky', 'Plays the drop when you point at a level':'Zahraje drop, když najedeš na level',
   'Menu music':'Hudba v menu', 'Menu music volume':'Hlasitost hudby v menu',
   'Screen flashes':'Záblesky obrazovky', 'Beat, section and drop flashes':'Záblesky na beat, sekce a drop',
-  'Camera shake & zoom':'Třesení a zoom kamery', 'Extra decorations':'Extra dekorace',
+  'Camera shake & zoom':'Třesení a zoom kamery', 'Extra decorations':'Extra dekorace', 'Automatic picture quality':'Automatická kvalita obrazu', 'Keeps the game smooth on phones: lowers resolution and glow when frames get slow':'Drží hru plynulou na mobilu: když se snímky zpomalí, sníží rozlišení a záři',
   'Turn off on slower computers':'Vypni na pomalejších počítačích', 'On-screen hold button':'Tlačítko na obrazovce',
   'Show FPS counter':'Ukázat FPS',
   // achievements
@@ -2870,8 +2877,9 @@ function buildHub(){
 }
 
 /* ---------- what's new ---------- */
-const NEWS_VER = 14;
+const NEWS_VER = 15;
 const NEWS = [
+  ['\u{1F4F1}', 'Phones: automatic picture quality keeps the game smooth, the buttons no longer flicker, tapping no longer selects or copies things', 'Mobil: automatická kvalita obrazu drží hru plynulou, tlačítka už neproblikávají a klikání už nic neoznačuje ani nekopíruje'],
   ['\u{1F195}', 'Flamewall: the spike slide is gone - in its place the first mini-wave dual in the game', 'Flamewall: slide s ostny je pryč – místo něj je první mini wave dual ve hře'],
   ['\u{1F504}', 'Upside-down portals now sit only on the corner between a hold and a release - never in the middle of a hold, never before a spam', 'Upside-down portály jsou jen na rohu mezi holdem a release – nikdy uprostřed holdu ani před spamem'],
   ['\u{1F3A8}', 'Flamewall: colours and the background change every two bars; six moods, three far walls', 'Flamewall: barvy a pozadí se mění každé dva takty; šest nálad, tři různá pozadí'],
@@ -4276,8 +4284,60 @@ function openHit(y, hb){
    GAME STATE
 ============================================================ */
 const canvas = $('game');
-// desynchronized: low-latency canvas path — frames skip the compositor queue
-const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+// desynchronized: low-latency canvas path — frames skip the compositor queue. On phones that
+// path makes everything drawn over the canvas (buttons, progress bar) flicker, so it stays off there.
+const IS_TOUCH = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || 'ontouchstart' in window;
+// (ctx is what every drawing function draws to; the background may be sent to its own canvas, see render)
+let ctx = canvas.getContext('2d', { alpha: false, desynchronized: !IS_TOUCH });
+const mainCtx = ctx;
+
+/* ---------- automatic picture quality ----------
+   The game watches how long its frames take. When they get slow it steps the quality down, and
+   back up when there is room again:
+     0  everything
+     1  the background is drawn every second frame, no soft shadows, one glow pass, 85 % resolution
+     2  no glow pass at all (everything that glows is otherwise drawn twice), 70 % resolution
+     3  the background every third frame, 56 % resolution
+     4  the picture is drawn 30 times a second instead of 60 (the wave itself still moves 250
+        times a second, so the timing of the clicks does not change)
+   The level, the deco and the animations stay the same at every step. */
+const PERF = { lvl:0, q:1, ema:16.7, last:0, since:0, lastDown:-1e9, backoff:20000, floor:0 };
+const PERF_Q = [1, 0.85, 0.7, 0.56, 0.56];
+const PERF_STUB = new Proxy(function(){}, { get:(t, k) => k === 'canvas' ? null : PERF_NOOP, set:() => true });
+function PERF_NOOP(){}
+// soft shadows are the slowest thing a phone can be asked to draw: from step 1 they are off
+function perfShadow(c){
+  const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+  if (d && d.set) Object.defineProperty(c, 'shadowBlur', { configurable:true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, PERF.lvl >= 1 ? 0 : v); } });
+}
+perfShadow(ctx);
+function perfApply(){
+  PERF.q = PERF_Q[PERF.lvl];
+  const w = Math.round(960 * PERF.q), h = Math.round(540 * PERF.q);
+  if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+  PERF.since = 0; PERF.backOk = false;
+  try { localStorage.setItem('waveDashPerf', PERF.lvl); } catch(e){}
+}
+function perfInit(){
+  let saved = null;
+  try { saved = localStorage.getItem('waveDashPerf'); } catch(e){}
+  PERF.lvl = settings.autoQ === false ? 0 : saved !== null ? Math.max(0, Math.min(4, +saved || 0)) : IS_TOUCH ? 1 : 0;
+  perfApply();
+}
+// once for every frame drawn
+function perfTick(now){
+  if (settings.autoQ === false){ if (PERF.lvl){ PERF.lvl = 0; perfApply(); } return; }
+  const dt = now - PERF.last; PERF.last = now;
+  if (dt <= 0 || dt > 250 || game.paused || game.dead) return;      // a pause, another tab, a respawn
+  PERF.ema += (dt - PERF.ema) * 0.06;
+  if (++PERF.since < 50) return;                                       // let a change settle first
+  if (PERF.ema > 21 && PERF.lvl < 4){
+    // under 48 frames a second: one step down, and wait longer and longer before trying to go back up
+    PERF.lvl++; PERF.lastDown = now; PERF.backoff = Math.min(300000, PERF.backoff * 2); PERF.ema = 16.7; perfApply();
+  } else if (PERF.ema < 17.4 && PERF.lvl > PERF.floor && now - PERF.lastDown > PERF.backoff){
+    PERF.lvl--; PERF.lastDown = now; PERF.ema = 16.7; perfApply();
+  }
+}
 
 const game = {
   running:false, levelIndex:0, cfg:null, level:null,
@@ -4396,9 +4456,10 @@ music.volume = 0.6;
 
 /* ---------- settings (saved in this browser) ---------- */
 const settings = Object.assign(
-  { music:true, musicVol:60, audioOffset:0, preview:true, menuMusic:true, menuVol:45, flashes:true, shake:true, deco:true, holdBtn:true, fps:false, uiSfx:true },
+  { music:true, musicVol:60, audioOffset:0, preview:true, menuMusic:true, menuVol:45, flashes:true, shake:true, deco:true, holdBtn:true, fps:false, uiSfx:true, autoQ:true },
   (() => { try { return JSON.parse(localStorage.getItem('waveDashSettings') || '{}'); } catch(e){ return {}; } })()
 );
+perfInit();
 const SETTINGS_UI = [
   { k:'music',     type:'toggle', label:'Level music', hint:'Off: levels still play in sync, just silent' },
   { k:'musicVol',  type:'range',  label:'Level music volume' },
@@ -4411,6 +4472,7 @@ const SETTINGS_UI = [
   { k:'flashes',   type:'toggle', label:'Screen flashes', hint:'Beat, section and drop flashes' },
   { k:'shake',     type:'toggle', label:'Camera shake & zoom' },
   { k:'deco',      type:'toggle', label:'Extra decorations', hint:'Turn off on slower computers' },
+  { k:'autoQ',     type:'toggle', label:'Automatic picture quality', hint:'Keeps the game smooth on phones: lowers resolution and glow when frames get slow' },
   { k:'holdBtn',   type:'toggle', label:'On-screen hold button' },
   { k:'fps',       type:'toggle', label:'Show FPS counter' }
 ];
@@ -5090,6 +5152,17 @@ $('canvasBox').addEventListener('pointerdown', e => {
   ptrDown(e);
 });
 $('canvasBox').addEventListener('dblclick', e => e.preventDefault());
+// phones: a long press must never select text, open the copy / save-image menu or drag a picture
+{
+  const typing = e => e.target && e.target.closest && e.target.closest('input, textarea, select');
+  for (const ev of ['contextmenu', 'selectstart', 'dragstart'])
+    document.addEventListener(ev, e => { if (!typing(e)) e.preventDefault(); });
+  for (const ev of ['gesturestart', 'gesturechange'])
+    document.addEventListener(ev, e => e.preventDefault());
+  // inside the game a touch is only ever a click of the wave: nothing of the browser's own may start
+  $('canvasBox').addEventListener('touchstart', e => { if (!e.target.closest('button, a')) e.preventDefault(); }, { passive:false });
+  $('canvasBox').addEventListener('touchmove', e => e.preventDefault(), { passive:false });
+}
 // releases are global so letting go anywhere (even outside the window) works
 window.addEventListener('pointerup', ptrUp);
 window.addEventListener('pointercancel', ptrUp);
@@ -7922,6 +7995,7 @@ function novaBloomBegin(){
     novaBuf = document.createElement('canvas'); novaBuf.width = W / 4; novaBuf.height = H / 4;
     novaBuf2 = document.createElement('canvas'); novaBuf2.width = W / 8; novaBuf2.height = H / 8;
   }
+  if (PERF.lvl >= 2){ novaG = PERF_STUB; return; }      // low quality: the glow pass draws nowhere
   novaG = novaBuf.getContext('2d');
   novaG.setTransform(1, 0, 0, 1, 0, 0);
   novaG.clearRect(0, 0, novaBuf.width, novaBuf.height);
@@ -7929,12 +8003,20 @@ function novaBloomBegin(){
   novaG.globalCompositeOperation = 'lighter';
 }
 function novaBloomEnd(a){
-  const g2 = novaBuf2.getContext('2d');
-  g2.clearRect(0, 0, novaBuf2.width, novaBuf2.height);
-  g2.drawImage(novaBuf, 0, 0, novaBuf2.width, novaBuf2.height);
+  if (PERF.lvl >= 2) return;                       // low quality: nothing was drawn into the glow buffer
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   ctx.imageSmoothingEnabled = true;
+  if (PERF.lvl >= 1){
+    // one pass, a little stronger, instead of two
+    ctx.globalAlpha = Math.min(1, a * 1.5);
+    ctx.drawImage(novaBuf, -8, -8, W + 16, H + 16);
+    ctx.restore();
+    return;
+  }
+  const g2 = novaBuf2.getContext('2d');
+  g2.clearRect(0, 0, novaBuf2.width, novaBuf2.height);
+  g2.drawImage(novaBuf, 0, 0, novaBuf2.width, novaBuf2.height);
   ctx.globalAlpha = Math.min(1, a);
   ctx.drawImage(novaBuf, -4, -4, W + 8, H + 8);
   ctx.globalAlpha = Math.min(1, a * 0.9);
@@ -18703,6 +18785,7 @@ function drawPortals(camX, front){
 }
 
 function render(){
+  ctx.setTransform(PERF.q, 0, 0, PERF.q, 0, 0);          // the picture may be drawn smaller and stretched (automatic quality)
   const cfg = game.cfg;
   const camX = game.worldX - PLAYER_X;
   const t = game.time;
@@ -18754,12 +18837,26 @@ function render(){
   }
 
   // --- background ---
+  // Automatic quality, step 1 and up: everything behind the corridor is drawn only on every
+  // second frame (every third at the lowest step) and a copy of it is shown in between. The
+  // walls, the portals and the wave are still drawn on every frame, so the game itself stays sharp.
+  // The background is drawn into its own canvas, never read back from the screen.
+  PERF.frame = (PERF.frame || 0) + 1;
+  const backEvery = PERF.lvl >= 3 ? 3 : PERF.lvl >= 1 ? 2 : 1, useCache = backEvery > 1;
+  if (useCache){
+    if (!PERF.backCv){ PERF.backCv = document.createElement('canvas'); PERF.backCtx = PERF.backCv.getContext('2d', { alpha:false }); perfShadow(PERF.backCtx); }
+    if (PERF.backCv.width !== canvas.width || PERF.backCv.height !== canvas.height){ PERF.backCv.width = canvas.width; PERF.backCv.height = canvas.height; PERF.backOk = false; }
+  }
+  const skipBack = useCache && PERF.backOk && PERF.backLv === game.level && PERF.frame % backEvery !== 0;
+  if (skipBack) novaG = null;
+  else {
+  if (useCache){ const tr = ctx.getTransform(); ctx = PERF.backCtx; ctx.save(); ctx.setTransform(tr); }
+  try {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, cfg.bg1);
   g.addColorStop(1, cfg.bg2);
   ctx.fillStyle = g;
   ctx.fillRect(-20, -20, W + 40, H + 40);
-
 
   // hit flash: the screen blinks on loud sounds (stronger on the loudest ones)
   if (beatK > 0.02 && settings.flashes){
@@ -18771,6 +18868,15 @@ function render(){
   drawEffects(cfg, camX, pulseK);
   if (settings.deco) drawDecoLayer(cfg, camX);
   drawClassicBack(cfg, camX);
+  // the glow of the background is put down now, so it is part of the cached picture
+  if (useCache){ if (novaG && novaG !== PERF_STUB) novaBloomEnd(0.5); novaG = null; PERF.backOk = true; PERF.backLv = game.level; }
+  } finally { if (useCache) ctx.restore(); ctx = mainCtx; }
+  }
+  if (useCache){
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(PERF.backCv, 0, 0);
+    ctx.restore();
+  }
 
   // a drop title card is on screen: walls go see-through so the card reads clearly
   // (the bright corridor edges are still drawn on top)
@@ -19247,7 +19353,7 @@ function render(){
   if (game.debug){
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffe14d';
-    const dbg = `${dbgFps} FPS · ${dbgTps} phys/s`;
+    const dbg = `${dbgFps} FPS · ${dbgTps} phys/s · Q${PERF.lvl}`;
     ctx.strokeText(dbg, 14, H - 14);
     ctx.fillText(dbg, 14, H - 14);
   }
@@ -19408,11 +19514,14 @@ function drawLoop(){
     dbgFps = dbgFrames; dbgTps = dbgTicks;
     dbgFrames = 0; dbgTicks = 0; dbgLastT = now;
   }
+  perfTick(now);
+  if (PERF.lvl >= 4 && (PERF.half = !PERF.half)){ requestAnimationFrame(drawLoop); return; }   // every other frame only
   render();
   requestAnimationFrame(drawLoop);
 }
 
 function startLoop(){
+  PERF.last = performance.now(); PERF.since = 0;
   if (phyTimer) clearInterval(phyTimer);
   phyLast = performance.now();
   phyTimer = setInterval(physTick, 4);
