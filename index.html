@@ -1009,7 +1009,13 @@
   .lvQuick:has(.on) .lvInfo { opacity:0; }
   .levelCard:hover .lvQuick .lvInfo, .levelCard:focus-within .lvQuick .lvInfo { opacity:1; }
   /* chips in the header */
-  #newsBtn, #fsBtn { cursor:pointer; position:relative; }
+  #newsBtn, #fsBtn, #aboutBtn { cursor:pointer; position:relative; }
+  #aboutBtn { padding-left:9px !important; padding-right:9px !important; }
+  .abHead { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .abMark svg { width:72px; height:72px; filter:drop-shadow(0 0 16px rgba(110,120,255,.8)); }
+  .abText { font-size:15px; line-height:1.55; font-weight:600; padding:14px 16px; border-radius:14px; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.12); }
+  .abText b { color:#ffe14d; }
+  #aboutLink { font-family:'Lilita One','Arial Black',Arial,sans-serif; }
   /* ---------- MENU v5: finer details ---------- */
   .secHead { display:flex; align-items:center; gap:14px; margin:6px 2px 12px; }
   .secHead span { font-family:'Lilita One','Arial Black',Arial,sans-serif; font-size:22px; letter-spacing:3px; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.5), 0 0 18px rgba(110,190,255,.6); white-space:nowrap; }
@@ -1105,6 +1111,7 @@
         <span class="chip">&#11088; <b id="cStars">0</b></span>
         <span class="chip">&#128302; <b id="cOrbs">0</b></span>
         <span class="chip">&#129689; <b id="cCoins">0</b></span>
+        <button class="chip" id="aboutBtn" title="About me / O mn&#283;">&#128100;</button>
         <button class="chip" id="newsBtn" title="What's new / Novinky">&#127381;</button>
         <button class="chip" id="fsBtn" title="Fullscreen">&#x26F6;</button>
         <button class="chip" id="langBtn" title="Language / Jazyk">&#127760; EN</button>
@@ -1199,6 +1206,7 @@
       <div data-i18n="hint" id="hint">Hold <b>&uarr; UP ARROW</b>, <b>SPACE</b>, <b>W</b>, the <b>MOUSE</b>, the on-screen <b>BUTTON</b> or anywhere on the screen to fly up &mdash; release to dive down.<br><b>Esc / P</b> pauses &middot; practice: <b>Z</b> checkpoint, <b>X</b> remove</div>
       <div id="credits">
         <span id="madeBy">made by sajmonos.13</span>
+        <a id="aboutLink" href="#" data-i18n="about">ABOUT ME</a>
         <a id="madeBtn" data-i18n="made" href="https://www.youtube.com/@TheStarPatrickk" target="_blank" rel="noopener">MADE BY TheStarPatrickk</a>
         <a id="subBtn" data-i18n="sub" href="https://www.youtube.com/@TheStarPatrickk?sub_confirmation=1" target="_blank" rel="noopener">&#9654; SUBSCRIBE FOR NEW LEVEL</a>
       </div>
@@ -1723,21 +1731,21 @@ const LEVELS = [
   {
     // Flamewall: one minute of the song from 0:16. 150 BPM, bars of 1.6 s from 16.14; a portal on
     // every fourth bar. 16 build → 22.5 (1.2x) → 28.9 the drop (1.35x, one upside-down stretch) →
-    // 35.3 mini (1.2x) → 41.7 twin waves (1.35x) → 48.1 (4x) → 54.5 mini-wave dual (1x) → 60.9
+    // 35.3 mini (1.2x) → 41.7 twin waves (1.35x) → 48.1 (4x) → 54.5 twin waves (1.2x) → 60.9
     // twins (1.2x) → 67.3 mini (1.35x) → 70.5 (4x) → 73.7 (1.35x) → 76.9 end. As hard as Aeternus:
     // its speed and its gap.
     id:'flamewall', name:'Flamewall', creator:'UNarwall', stars:10,
     diff:'EXTREME DEMON', face:'extremeDemon',
-    speed:350, gap:112, duration:77.21, seed:160150, spikeChance:.45, spikeH:11, dualEighths:true, dualSixteenths:0.4,
+    speed:350, gap:112, duration:78.49, seed:160150, spikeChance:.45, spikeH:11, dualEighths:true, dualSixteenths:0.4,
     midObstacles:false, pulse:false, effect:'flame', wallStyle:'open',
     wallAlpha:0.4, tunnelAlpha:0.6, chaosShake:4,
     songOffset:16, beatGrid:{ bpm:150, at:16.14 },
-    speedTimes:[[22.54, 1.2], [28.94, 1.35, true], [35.34, 1.2], [41.74, 1.35], [48.14, 1.6], [54.54, 1], [60.94, 1.2], [67.34, 1.35], [70.54, 1.6], [73.74, 1.35]],
+    speedTimes:[[22.54, 1.2], [28.94, 1.35, true], [35.34, 1.2], [41.74, 1.35], [48.14, 1.6], [54.54, 1.2], [60.94, 1.2], [67.34, 1.35], [70.54, 1.6], [73.74, 1.35]],
     secTimes:[22.54, 28.94, 35.34, 41.74, 48.14, 54.54, 60.94, 67.34, 70.54, 73.74],
     gravTimes:[30.54, 33.74],
     // fractions of the length for song seconds: mini 35.3-41.7 and 67.3-70.5, twin waves
-    // 41.7-48.1 and 60.9-67.3, a mini-wave dual 54.5-59.3 (at 1x, so its eighth notes fit)
-    miniZones:[[0.2961, 0.3955], [0.8254, 0.8784]], dualZones:[[0.3985, 0.5074], [0.6401, 0.7017, 'mini'], [0.723, 0.8224]],
+    // 41.7-48.1, 54.5-59.3 and 60.9-67.3
+    miniZones:[[0.2912, 0.3891], [0.8283, 0.8804]], dualZones:[[0.3921, 0.4992], [0.6296, 0.7024], [0.7275, 0.8253]],
     song:'audio/flamewall.mp3',
     card:'linear-gradient(115deg,#140000 0%,#7a0a00 24%,#ff5a14 44%,#ffd24a 56%,#c81e00 74%,#140000 100%)',
     bg1:'#0a0000', bg2:'#460600', block:'#080000', blockDark:'#080000',
@@ -1772,14 +1780,50 @@ const starSVG = `<svg viewBox="0 0 24 24"><path d="M12 1.5 15.1 8.6 22.8 9.3 17 
 /* ============================================================
    WAVE SKINS + PLAYER CUSTOMIZATION
 ============================================================ */
+// a lighter tint of the icon colour, painted over the shape that is the current path
+const skinTint = (c, a) => { c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.fill(); };
 const SKINS = {
+  // the dart: a second, paler dart peeks out behind the main one
   classic: { name:'Classic', draw(c, col){
-    c.fillStyle = col; c.strokeStyle = '#000'; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(15,0); c.lineTo(-13,-10); c.lineTo(-6,0); c.lineTo(-13,10);
-    c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#fff';
-    c.beginPath(); c.moveTo(8,0); c.lineTo(-7,-5); c.lineTo(-3.5,0); c.lineTo(-7,5);
-    c.closePath(); c.fill();
+    c.strokeStyle = '#000'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(6,0); c.lineTo(-15,-8.5); c.lineTo(-9.5,0); c.lineTo(-15,8.5); c.closePath();
+    c.fillStyle = col; c.fill(); skinTint(c, 0.55); c.stroke();
+    c.beginPath(); c.moveTo(16,0); c.lineTo(-9,-11); c.lineTo(-3.5,0); c.lineTo(-9,11); c.closePath();
+    c.fillStyle = col; c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(9.5,-1.2); c.lineTo(-4.5,-7.3); c.lineTo(-2.6,-3.6); c.closePath();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fill();
+  }},
+  // the block: a body with two square eyes, a forked tail and a blunt nose, glowing in its colour
+  block: { name:'Block', draw(c, col){
+    const shape = () => {
+      c.beginPath();
+      c.moveTo(-9.5,-11.5); c.lineTo(6.5,-11.5); c.lineTo(6.5,-7.6); c.lineTo(15.5,-4.2); c.lineTo(15.5,4.2); c.lineTo(6.5,7.6); c.lineTo(6.5,11.5);
+      c.lineTo(-9.5,11.5); c.lineTo(-9.5,7.8); c.lineTo(-15.6,7.8); c.lineTo(-15.6,3); c.lineTo(-12.6,3); c.lineTo(-12.6,-3); c.lineTo(-15.6,-3); c.lineTo(-15.6,-7.8); c.lineTo(-9.5,-7.8);
+      c.closePath();
+    };
+    shape(); c.strokeStyle = col; c.lineWidth = 6.5; c.stroke();                // the glow rim
+    shape(); c.fillStyle = '#fff'; c.fill();                                   // tail and nose are white
+    c.beginPath(); c.rect(-9.5,-11.5,16,23); c.fillStyle = col; c.fill(); skinTint(c, 0.7);   // the pale body
+    c.strokeStyle = '#000'; c.lineWidth = 2.6;
+    shape(); c.stroke();
+    c.beginPath(); c.rect(-9.5,-11.5,16,23); c.stroke();
+    c.beginPath(); c.rect(-5.6,-7.4,5,3.9); c.rect(-5.6,3.5,5,3.9); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.2; c.stroke();
+    c.beginPath(); c.moveTo(2.6,-7.6); c.lineTo(2.6,7.6); c.lineWidth = 2.4; c.stroke();
+  }},
+  // the flame: a round body with a pointed crown, a big white eye and two posts on its shoulders
+  blaze: { name:'Blaze', draw(c, col){
+    c.strokeStyle = '#000'; c.lineWidth = 2.3;
+    // the two posts stand in the dips beside the crown
+    for (const sy of [-1, 1]){
+      c.beginPath(); c.rect(4, sy * 8.4 - 1.7, 7, 3.4); c.fillStyle = '#fff'; c.fill(); c.stroke();
+      c.beginPath(); c.rect(11, sy * 8.4 - 1.3, 3.6, 2.6); c.fillStyle = '#d0d0d0'; c.fill(); c.stroke();
+    }
+    c.beginPath();
+    c.moveTo(16,0); c.lineTo(5,-6); c.lineTo(3.6,-9.6); c.lineTo(7,-12.4);
+    c.bezierCurveTo(-4,-15.5,-15.5,-9.5,-15.5,0); c.bezierCurveTo(-15.5,9.5,-4,15.5,7,12.4);
+    c.lineTo(3.6,9.6); c.lineTo(5,6); c.closePath();
+    c.fillStyle = col; c.fill(); c.stroke();
+    c.beginPath(); c.arc(-5,0,6.6,0,7); c.fillStyle = '#fff'; c.fill(); c.stroke();
   }},
   sleek: { name:'Sleek', draw(c, col){
     c.fillStyle = col; c.strokeStyle = '#000'; c.lineWidth = 3;
@@ -1998,6 +2042,10 @@ function saveCustom(){
 function hexA(hex, a){
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
+}
+for (const k of Object.keys(SKINS)){
+  const d = SKINS[k].draw;
+  SKINS[k].draw = function(c, col){ c.lineJoin = 'round'; c.lineCap = 'round'; d.call(this, c, col); };
 }
 /* 'rainbow' is a special animated color unlocked via the star pass.
    animT mirrors game.time but is safe to read before the game object exists
@@ -2232,7 +2280,7 @@ let LANG = localStorage.getItem('waveDashLang') === 'cz' ? 'cz' : 'en';
 const CZ_UI = {
   tLevels:'<span class="ti">&#9654;</span><span class="tl">LEVELY</span>', tIcons:'<span class="ti">&#127912;</span><span class="tl">IKONY</span>', tPass:'<span class="ti">&#11088;</span><span class="tl">STAR PASS</span>', tAch:'<span class="ti">&#127942;</span><span class="tl">ÚSPĚCHY</span>',
   tShop:'<span class="ti">&#128722;</span><span class="tl">OBCHOD</span>', tStats:'<span class="ti">&#128202;</span><span class="tl">STATISTIKY</span>', statT:'&#128202; STATISTIKY', tSet:'<span class="ti">&#9881;</span><span class="tl">NASTAVENÍ</span>',
-  fAll:'VŠE', fNormal:'BEZ DÉMONŮ', fDemon:'DÉMONI', fExtreme:'EXTRÉMNÍ', fTodo:'NEDOKONČENÉ', fFav:'&#10084; OBLÍBENÉ', secLv:'VŠECHNY LEVELY',
+  fAll:'VŠE', fNormal:'BEZ DÉMONŮ', fDemon:'DÉMONI', fExtreme:'EXTRÉMNÍ', fTodo:'NEDOKONČENÉ', fFav:'&#10084; OBLÍBENÉ', about:'O MNĚ', secLv:'VŠECHNY LEVELY',
   cIcon:'IKONA', cColor:'BARVA', cTrail:'STOPA', cGlow:'ZÁŘE',
   shopT:'&#128722; OBCHOD S ORBY',
   shopHint:'Orby získáváš za svůj nejlepší % v každém levelu &mdash; těžší levely platí víc. Každá tajná mince je +25.',
@@ -2877,8 +2925,11 @@ function buildHub(){
 }
 
 /* ---------- what's new ---------- */
-const NEWS_VER = 16;
+const NEWS_VER = 17;
 const NEWS = [
+  ['\u{1F3A8}', 'Three new main icons: the dart, Block and Blaze; every icon has rounder outlines', 'Tři nové hlavní ikonky: šipka, Block a Blaze; všechny ikonky mají zaoblené obrysy'],
+  ['\u{1F464}', 'New: About me', 'Nové: O mně'],
+  ['\u{1F525}', 'Flamewall: the mini-wave dual is a normal dual again', 'Flamewall: místo mini wave dualu je zase normální dual'],
   ['\u{1F4F1}', 'Phones: the picture keeps its shape in landscape, the icon and the percentage no longer blink away', 'Mobil: obraz na šířku už není roztažený, ikonka a procenta už neproblikávají'],
   ['\u{1F4F1}', 'Phones: automatic picture quality keeps the game smooth, the buttons no longer flicker, tapping no longer selects or copies things', 'Mobil: automatická kvalita obrazu drží hru plynulou, tlačítka už neproblikávají a klikání už nic neoznačuje ani nekopíruje'],
   ['\u{1F195}', 'Flamewall: the spike slide is gone - in its place the first mini-wave dual in the game', 'Flamewall: slide s ostny je pryč – místo něj je první mini wave dual ve hře'],
@@ -2898,6 +2949,14 @@ const NEWS = [
   ['✨', 'Every older level got neon edges, depth and dust', 'Starší levely dostaly neonové hrany, hloubku a prach'],
   ['\u{1F4C5}', 'Daily quests pay orbs; favourite levels; level details; save backup', 'Denní úkoly za orby, oblíbené levely, detail levelu, záloha uložené hry']
 ];
+function openAbout(){
+  wdModal(`<div class="abHead"><span class="abMark">${$('logo').querySelector('svg').outerHTML}</span>
+      <div><div class="wdName">sajmonos.13</div><div class="wdBy">Šimon Divín</div></div></div>
+    <div class="abText">${L4(
+      'I go by <b>sajmonos.13</b> (my real name is Šimon Divín). I am 13 and a young AI programmer. I love playing Geometry Dash and I make games for other people - games I hope they will have fun with.',
+      'Prezentuju se jako <b>sajmonos.13</b> (hlavním jménem Šimon Divín). Je mi 13 let a jsem mladý AI programátor. Rád hraju Geometry Dash a programuju pro ostatní hry, které by lidi mohly bavit.')}</div>
+    <div class="wdTags"><span>\u{1F3AE} Geometry Dash</span><span>\u{1F916} ${L4('AI programming', 'AI programování')}</span><span>\u{1F30A} Wave Dash</span></div>`, 'wdAbout');
+}
 function openNews(){
   wdModal(`<div class="wdTitle">\u{1F195} ${L4("WHAT'S NEW", 'CO JE NOVÉHO')}</div><div class="wdNews">${NEWS.map(n => `<div><span>${n[0]}</span>${L4(n[1], n[2])}</div>`).join('')}</div>`, 'wdNewsBox');
   try { localStorage.setItem('waveDashNewsSeen', NEWS_VER); } catch(e){}
@@ -2944,6 +3003,7 @@ function buildSaveRow(){
 }
 // wiring that needs the page to exist
 function menu4Init(){
+  for (const id of ['aboutBtn', 'aboutLink']){ const el = $(id); if (el) el.addEventListener('click', e => { e.preventDefault(); openAbout(); }); }
   const nb = $('newsBtn'), fb = $('fsBtn');
   if (nb){
     nb.addEventListener('click', openNews);
