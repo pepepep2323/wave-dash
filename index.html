@@ -2011,9 +2011,9 @@ function sampleContrast(){
   if (contrastN++ % 3) return;
   try {
     if (!contrastCv){ contrastCv = document.createElement('canvas'); contrastCv.width = contrastCv.height = 1; }
-    const g = contrastCv.getContext('2d', { willReadFrequently:true }), k = canvas.width / W, sz = 70;
+    const src = ctx.canvas, g = contrastCv.getContext('2d', { willReadFrequently:true }), k = src.width / W, sz = 70;
     const sx = Math.max(0, Math.min(W - sz, PLAYER_X - sz / 2)), sy = Math.max(0, Math.min(H - sz, game.py - sz / 2));
-    g.drawImage(canvas, sx * k, sy * k, sz * k, sz * k, 0, 0, 1, 1);
+    g.drawImage(src, sx * k, sy * k, sz * k, sz * k, 0, 0, 1, 1);
     const d = g.getImageData(0, 0, 1, 1).data, r = d[0] / 255, gg = d[1] / 255, b = d[2] / 255;
     const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dl = mx - mn;
     let h = 0;
@@ -2877,8 +2877,9 @@ function buildHub(){
 }
 
 /* ---------- what's new ---------- */
-const NEWS_VER = 15;
+const NEWS_VER = 16;
 const NEWS = [
+  ['\u{1F4F1}', 'Phones: the picture keeps its shape in landscape, the icon and the percentage no longer blink away', 'Mobil: obraz na šířku už není roztažený, ikonka a procenta už neproblikávají'],
   ['\u{1F4F1}', 'Phones: automatic picture quality keeps the game smooth, the buttons no longer flicker, tapping no longer selects or copies things', 'Mobil: automatická kvalita obrazu drží hru plynulou, tlačítka už neproblikávají a klikání už nic neoznačuje ani nekopíruje'],
   ['\u{1F195}', 'Flamewall: the spike slide is gone - in its place the first mini-wave dual in the game', 'Flamewall: slide s ostny je pryč – místo něj je první mini wave dual ve hře'],
   ['\u{1F504}', 'Upside-down portals now sit only on the corner between a hold and a release - never in the middle of a hold, never before a spam', 'Upside-down portály jsou jen na rohu mezi holdem a release – nikdy uprostřed holdu ani před spamem'],
@@ -4918,6 +4919,7 @@ async function startLevel(i, asMacro){
   $('menu').style.display = 'none';
   $('menuBg').style.display = 'none';
   $('gameWrap').classList.add('active');
+  fitGame(); setTimeout(fitGame, 60);
   $('completeOverlay').classList.remove('active');
   game.running = true;
   game.complete = false;
@@ -5152,6 +5154,21 @@ $('canvasBox').addEventListener('pointerdown', e => {
   ptrDown(e);
 });
 $('canvasBox').addEventListener('dblclick', e => e.preventDefault());
+// The size of the game picture is worked out here, from the room there really is. (CSS alone
+// used 100vh, which on a phone is taller than what you can see, so in landscape the picture came
+// out wider than 16:9 and squares turned into rectangles.)
+function fitGame(){
+  const wrap = $('gameWrap'), box = $('canvasBox');
+  if (!wrap || !box) return;
+  const vv = window.visualViewport;
+  const w = Math.min(wrap.clientWidth || innerWidth, vv ? vv.width : innerWidth), h = Math.min(wrap.clientHeight || innerHeight, vv ? vv.height : innerHeight);
+  if (!w || !h) return;
+  const bw = Math.floor(Math.min(w, h * 16 / 9)), bh = Math.floor(bw * 9 / 16);
+  box.style.width = bw + 'px'; box.style.height = bh + 'px'; box.style.maxWidth = 'none'; box.style.maxHeight = 'none'; box.style.flex = 'none';
+}
+for (const ev of ['resize', 'orientationchange']) addEventListener(ev, () => { fitGame(); setTimeout(fitGame, 250); });
+if (window.visualViewport) visualViewport.addEventListener('resize', fitGame);
+if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(fitGame, 120));
 // phones: a long press must never select text, open the copy / save-image menu or drag a picture
 {
   const typing = e => e.target && e.target.closest && e.target.closest('input, textarea, select');
@@ -18784,7 +18801,23 @@ function drawPortals(camX, front){
   }
 }
 
+// A frame is drawn into a canvas that is not on screen and copied to the screen in one piece
+// when it is complete. The browser can then never show a frame that is only half drawn (on
+// phones that made the things drawn last, the wave's icon and the percentage, blink away).
 function render(){
+  if (!PERF.frameCv){ PERF.frameCv = document.createElement('canvas'); PERF.frameCtx = PERF.frameCv.getContext('2d', { alpha:false }); perfShadow(PERF.frameCtx); }
+  if (PERF.frameCv.width !== canvas.width || PERF.frameCv.height !== canvas.height){ PERF.frameCv.width = canvas.width; PERF.frameCv.height = canvas.height; }
+  ctx = PERF.frameCtx;
+  try { renderFrame(); }
+  finally {
+    ctx = mainCtx;
+    mainCtx.setTransform(1, 0, 0, 1, 0, 0); mainCtx.globalAlpha = 1; mainCtx.globalCompositeOperation = 'copy';
+    mainCtx.drawImage(PERF.frameCv, 0, 0);
+    mainCtx.globalCompositeOperation = 'source-over';
+  }
+}
+function renderFrame(){
+  const frameTarget = ctx;
   ctx.setTransform(PERF.q, 0, 0, PERF.q, 0, 0);          // the picture may be drawn smaller and stretched (automatic quality)
   const cfg = game.cfg;
   const camX = game.worldX - PLAYER_X;
@@ -18870,7 +18903,7 @@ function render(){
   drawClassicBack(cfg, camX);
   // the glow of the background is put down now, so it is part of the cached picture
   if (useCache){ if (novaG && novaG !== PERF_STUB) novaBloomEnd(0.5); novaG = null; PERF.backOk = true; PERF.backLv = game.level; }
-  } finally { if (useCache) ctx.restore(); ctx = mainCtx; }
+  } finally { if (useCache) ctx.restore(); ctx = frameTarget; }
   }
   if (useCache){
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
